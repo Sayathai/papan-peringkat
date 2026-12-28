@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Papan Peringkat 5 Siswa</title>
+    <title>Genius 2027 Top Ranks</title>
 
     <!-- Google Font: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -25,7 +25,7 @@
         };
     </script>
 
-    <!-- Supabase JS SDK v2 (Digunakan otomatis jika URL & Key di bawah diisi) -->
+    <!-- Supabase JS SDK v2 -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen overflow-x-hidden selection:bg-indigo-500/40 selection:text-white">
@@ -53,11 +53,14 @@
                     <div class="min-w-0">
                         <div class="flex items-center gap-2 flex-wrap">
                             <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white truncate">
-                                Papan Peringkat 5 Siswa
+                                Genius 2027 Top Ranks
                             </h1>
                             <span id="statusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
                                 <span id="statusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-                                <span id="statusText">MODE LOKAL</span>
+                                <span id="statusText">MEMUAT...</span>
+                            </span>
+                            <span id="pendingGlobalBadge" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                                Menyimpan...
                             </span>
                         </div>
                         <p id="lastUpdatedText" class="text-[11px] sm:text-xs text-slate-400 mt-0.5 truncate">
@@ -120,19 +123,19 @@
         </div>
 
         <!-- ===================================================== -->
-        <!-- SECTION: TAMPILAN PENONTON (TOP 5 LEADERBOARD)        -->
+        <!-- SECTION: TAMPILAN PENONTON (LIVE LEADERBOARD)         -->
         <!-- ===================================================== -->
         <section id="viewerSection" class="space-y-6 sm:space-y-8">
             <!-- Hero Ringkas -->
             <div class="text-center space-y-2">
                 <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 text-xs font-semibold">
-                    Klasemen Resmi 5 Terbaik
+                    Klasemen Resmi Live
                 </span>
-                <h2 class="text-2xl sm:text-4xl font-black tracking-tight text-white">
+                <h2 id="viewerHeroTitle" class="text-2xl sm:text-4xl font-black tracking-tight text-white">
                     Top 5 Siswa Terbaik
                 </h2>
                 <p id="viewerSubtitle" class="text-xs sm:text-sm text-slate-400 max-w-xl mx-auto">
-                    Diurutkan otomatis berdasarkan skor tertinggi. Nama, NIS (4 digit), kelas, dan skor diperbarui secara langsung.
+                    Diurutkan otomatis berdasarkan skor tertinggi secara langsung. Kapasitas 10 – 360 siswa terdaftar.
                 </p>
             </div>
 
@@ -146,7 +149,7 @@
                 <div class="space-y-1">
                     <h3 class="text-lg font-bold text-white">Belum ada data siswa</h3>
                     <p class="text-sm text-slate-400 max-w-md mx-auto">
-                        Buka tab <strong>Operator</strong> untuk menambahkan siswa, mengimpor file CSV (UTF-8), atau memuat data contoh.
+                        Buka tab <strong>Operator</strong> untuk menambahkan minimal 10 siswa (maks. 360), mengimpor file CSV (UTF-8), atau memuat data contoh.
                     </p>
                 </div>
                 <button id="btnGoOperatorFromEmpty" type="button"
@@ -158,16 +161,28 @@
             <!-- Podium Juara 1 - 3 -->
             <div id="podiumGrid" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 items-end pt-2 sm:pt-6"></div>
 
-            <!-- Tabel / Daftar Lengkap Peringkat 1 - 5 -->
-            <div id="top5Card" class="hidden bg-slate-900/80 backdrop-blur-md border border-slate-800 rounded-3xl overflow-hidden shadow-2xl">
-                <div class="px-5 sm:px-6 py-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-2.5">
+            <!-- Tabel / Daftar Peringkat Live -->
+            <div id="topListCard" class="hidden bg-slate-900/80 backdrop-blur-md border border-slate-800 rounded-3xl overflow-hidden shadow-2xl">
+                <div class="px-5 sm:px-6 py-4 border-b border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5 flex-wrap">
                         <span class="w-2.5 h-2.5 rounded-full bg-indigo-400"></span>
-                        <h3 class="text-sm sm:text-base font-bold text-white">Daftar Peringkat 1 – 5</h3>
+                        <h3 id="viewerListTitle" class="text-sm sm:text-base font-bold text-white">Daftar Peringkat 1 – 5</h3>
+                        <span id="totalStudentsBadge" class="text-xs font-medium text-slate-400">
+                            (0 / 360 siswa)
+                        </span>
                     </div>
-                    <span id="totalStudentsBadge" class="text-xs font-medium text-slate-400">
-                        Total 0 siswa terdaftar
-                    </span>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <!-- Pilihan Jumlah Peringkat yang Ditampilkan -->
+                        <div id="viewerLimitGroup" class="inline-flex p-1 rounded-xl bg-slate-950 border border-slate-800 gap-0.5">
+                            <button type="button" data-viewer-limit="5" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition bg-indigo-600 text-white">Top 5</button>
+                            <button type="button" data-viewer-limit="10" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition text-slate-400 hover:text-white">Top 10</button>
+                            <button type="button" data-viewer-limit="25" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition text-slate-400 hover:text-white">Top 25</button>
+                            <button type="button" data-viewer-limit="0" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition text-slate-400 hover:text-white">Semua</button>
+                        </div>
+                        <input id="viewerSearchInput" type="search" placeholder="Cari nama / NIS..."
+                            class="w-full sm:w-44 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-indigo-500 outline-none text-xs text-white placeholder:text-slate-500" />
+                    </div>
                 </div>
 
                 <!-- Header Kolom (Desktop) -->
@@ -179,23 +194,55 @@
                     <div class="col-span-2 text-right">Skor</div>
                 </div>
 
-                <!-- Baris Data Top 5 -->
+                <!-- Baris Data Peringkat -->
                 <div id="top5List" class="divide-y divide-slate-800/80"></div>
+                <div id="viewerSearchEmpty" class="hidden p-8 text-center text-xs sm:text-sm text-slate-400">
+                    Tidak ada siswa yang cocok dengan pencarian tersebut.
+                </div>
             </div>
         </section>
 
         <!-- ===================================================== -->
-        <!-- SECTION: PANEL OPERATOR (EDIT SKOR & KELOLA DATA)     -->
+        <!-- SECTION: PANEL OPERATOR (URUTAN TERKUNCI ANTI LONCAT) -->
         <!-- ===================================================== -->
         <section id="operatorSection" class="hidden space-y-5">
+            <!-- Notice Urutan Terkunci -->
+            <div class="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 sm:p-4 text-xs sm:text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-start gap-2.5 text-emerald-100">
+                    <svg class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                    <p class="leading-relaxed">
+                        <strong>Urutan operator terkunci (tidak real-time):</strong> Saat Anda menambahkan atau mengubah skor, posisi baris siswa &amp; nomor urut di halaman ini <strong>tidak berpindah</strong> agar tidak salah pencet. Halaman <strong>Penonton</strong> tetap terurut otomatis secara live.
+                    </p>
+                </div>
+                <button id="btnRefreshOperatorOrder" type="button"
+                    class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-emerald-500/35 text-emerald-200 text-xs font-semibold transition active:scale-95">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    <span>Perbarui Urutan</span>
+                    <span id="orderDirtyDot" class="hidden w-2 h-2 rounded-full bg-amber-400"></span>
+                </button>
+            </div>
+
             <!-- Toolbar Operator -->
             <div class="bg-slate-900/85 border border-slate-800 rounded-3xl p-4 sm:p-6 space-y-4 shadow-xl">
                 <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-                    <div>
-                        <h2 class="text-lg sm:text-xl font-extrabold text-white">Panel Operator</h2>
-                        <p id="operatorSubtitle" class="text-xs sm:text-sm text-slate-400 mt-0.5">
-                            Ubah skor secara cepat atau kelola daftar siswa. Peringkat 5 besar di halaman Penonton otomatis mengikuti perubahan.
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <h2 class="text-lg sm:text-xl font-extrabold text-white">Panel Operator</h2>
+                            <span id="capacityBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700">
+                                0 / 360 siswa (min. 10)
+                            </span>
+                        </div>
+                        <p id="capacityHint" class="text-xs sm:text-sm text-slate-400">
+                            Kapasitas tabel: minimal 10 dan maksimal 360 siswa. Klik cepat <strong>+1 / +5</strong> aman digabung otomatis.
                         </p>
+                        <!-- Bar Kapasitas 360 Siswa -->
+                        <div class="w-full max-w-md h-2 rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
+                            <div id="capacityBar" class="h-full bg-indigo-500 transition-all duration-300" style="width: 0%"></div>
+                        </div>
                     </div>
 
                     <!-- Tombol Aksi Utama -->
@@ -232,30 +279,68 @@
 
                         <button id="btnSeedSample" type="button"
                             class="px-4 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition active:scale-95">
-                            <span>Data Contoh</span>
+                            <span>Data Contoh (10)</span>
+                        </button>
+
+                        <button id="btnLockOperator" type="button" title="Kunci kembali akses Operator dengan PIN"
+                            class="hidden px-3.5 py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition active:scale-95">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                            </svg>
+                            <span>Kunci</span>
                         </button>
                     </div>
                 </div>
 
-                <!-- Pencarian & Petunjuk CSV -->
-                <div class="flex flex-col sm:flex-row sm:items-center gap-3 pt-1 border-t border-slate-800/80">
-                    <div class="relative flex-1">
+                <!-- Pencarian, Filter Kelas, Mode Urutan Tetap & Paginasi -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-3 border-t border-slate-800/80">
+                    <div class="relative md:col-span-5">
                         <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
                         </svg>
-                        <input id="searchInput" type="search" placeholder="Cari nama, NIS (4 digit), atau kelas (mis. XII.F3)..."
+                        <input id="searchInput" type="search" placeholder="Cari nama, NIS (4 digit), atau kelas..."
                             class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none text-xs sm:text-sm text-white placeholder:text-slate-500" />
                     </div>
-                    <p class="text-[11px] sm:text-xs text-slate-400 shrink-0">
-                        Format CSV UTF-8: <code class="text-indigo-300">nama,nis,kelas,skor</code> (koma atau titik koma)
-                    </p>
+
+                    <select id="operatorSortSelect" aria-label="Urutan tetap operator"
+                        class="md:col-span-3 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-indigo-500 outline-none text-xs sm:text-sm text-slate-200">
+                        <option value="nis">Urut Tetap: NIS (0001–9999)</option>
+                        <option value="nama">Urut Tetap: Nama (A–Z)</option>
+                        <option value="kelas_nama">Urut Tetap: Kelas lalu Nama</option>
+                        <option value="rank_snapshot">Urut Tetap: Snapshot Skor</option>
+                    </select>
+
+                    <select id="operatorClassFilter" aria-label="Filter kelas"
+                        class="md:col-span-2 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-indigo-500 outline-none text-xs sm:text-sm text-slate-200">
+                        <option value="">Semua Kelas</option>
+                    </select>
+
+                    <select id="operatorPageSize" aria-label="Jumlah baris per halaman"
+                        class="md:col-span-2 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-indigo-500 outline-none text-xs sm:text-sm text-slate-200">
+                        <option value="25">25 / halaman</option>
+                        <option value="50" selected>50 / halaman</option>
+                        <option value="100">100 / halaman</option>
+                        <option value="0">Tampilkan semua</option>
+                    </select>
                 </div>
+
+                <p class="text-[11px] text-slate-400">
+                    Format CSV UTF-8: <code class="text-indigo-300">nama,nis,kelas,skor</code> (atau <code class="text-indigo-300">no.;nama;nis;kelas;skor</code> pemisah titik koma/koma). Jumlah siswa wajib antara <strong>10 hingga 360</strong>.
+                </p>
             </div>
 
-            <!-- Daftar Edit Siswa (Seluruh siswa, otomatis diurutkan skor tertinggi) -->
+            <!-- Banner Peringatan Batas Minimal / Maksimal di Operator -->
+            <div id="capacityWarningBanner" class="hidden rounded-2xl border p-3.5 text-xs sm:text-sm"></div>
+
+            <!-- Daftar Edit Siswa (Urutan terkunci, patch per baris tanpa loncat) -->
             <div class="bg-slate-900/80 border border-slate-800 rounded-3xl overflow-hidden shadow-xl">
-                <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between gap-2">
-                    <span class="text-xs sm:text-sm font-bold text-white">Kelola Skor Siswa</span>
+                <div class="px-5 py-3.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs sm:text-sm font-bold text-white">Kelola Skor Siswa</span>
+                        <span id="operatorOrderLabel" class="px-2 py-0.5 rounded-md bg-slate-800 text-[10px] font-semibold text-slate-300 border border-slate-700">
+                            Terkunci: NIS
+                        </span>
+                    </div>
                     <span id="operatorCountBadge" class="text-xs text-slate-400">0 siswa</span>
                 </div>
 
@@ -263,14 +348,28 @@
 
                 <div id="operatorEmpty" class="hidden p-10 text-center space-y-2">
                     <p class="text-sm font-semibold text-slate-300">Tidak ada data siswa yang cocok.</p>
-                    <p class="text-xs text-slate-500">Ubah kata kunci pencarian, tambah siswa baru, atau impor file CSV Anda.</p>
+                    <p class="text-xs text-slate-500">Ubah kata kunci pencarian/filter kelas, tambah siswa baru, atau impor file CSV Anda.</p>
+                </div>
+
+                <!-- Navigasi Paginasi -->
+                <div id="operatorPaginationBar" class="px-5 py-3.5 border-t border-slate-800 bg-slate-950/40 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
+                    <span id="operatorPageInfo">Menampilkan 0 siswa</span>
+                    <div class="inline-flex items-center gap-2">
+                        <button id="btnOpPrev" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-slate-200 font-semibold transition">
+                            &larr; Sebelumnya
+                        </button>
+                        <span id="operatorPageNum" class="font-bold text-slate-200 min-w-[4.5rem] text-center">Hal 1 / 1</span>
+                        <button id="btnOpNext" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-slate-200 font-semibold transition">
+                            Berikutnya &rarr;
+                        </button>
+                    </div>
                 </div>
             </div>
         </section>
 
         <!-- Footer Singkat -->
         <footer class="pt-4 pb-6 text-center text-[11px] text-slate-500">
-            Papan Peringkat 5 Siswa &bull; Mendukung impor/ekspor CSV (UTF-8) dan sinkronisasi live Supabase Realtime.
+            Genius 2027 Top Ranks &bull; Mendukung 10–360 siswa, impor/ekspor CSV (UTF-8), dan sinkronisasi live Supabase Realtime.
         </footer>
     </main>
 
@@ -324,7 +423,7 @@
                         Batal
                     </button>
                     <button id="btnSaveStudent" type="submit"
-                        class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold">
+                        class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs sm:text-sm font-semibold">
                         Simpan
                     </button>
                 </div>
@@ -336,7 +435,7 @@
     <!-- MODAL: PILIHAN IMPOR CSV                                  -->
     <!-- ========================================================= -->
     <div id="csvModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-md p-6 space-y-4 shadow-2xl">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-lg p-6 space-y-4 shadow-2xl">
             <div class="flex items-center justify-between">
                 <h3 class="text-lg font-bold text-white">Konfirmasi Impor CSV</h3>
                 <button type="button" data-close-modal="csvModal" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800">
@@ -346,17 +445,19 @@
                 </button>
             </div>
             <p id="csvModalSummary" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
-            <div id="csvPreviewBox" class="bg-slate-950 border border-slate-800 rounded-2xl p-3 text-[11px] font-mono text-slate-300 max-h-40 overflow-y-auto space-y-1"></div>
+            <div id="csvModalWarning" class="hidden rounded-xl border border-amber-500/35 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-200 leading-relaxed"></div>
+            <div id="csvPreviewBox" class="bg-slate-950 border border-slate-800 rounded-2xl p-3 text-[11px] font-mono text-slate-300 max-h-44 overflow-y-auto space-y-1"></div>
             <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
                 <button id="btnCsvReplace" type="button"
-                    class="flex-1 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-semibold">
+                    class="flex-1 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-semibold">
                     Ganti Semua Data
                 </button>
                 <button id="btnCsvAppend" type="button"
-                    class="flex-1 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold">
+                    class="flex-1 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-semibold">
                     Tambahkan ke Daftar
                 </button>
             </div>
+            <p id="csvProgressText" class="hidden text-xs text-sky-300 text-center font-medium"></p>
             <button type="button" data-close-modal="csvModal"
                 class="w-full px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold">
                 Batal
@@ -385,7 +486,7 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- MODAL: PIN OPERATOR (OPSIONAL)                            -->
+    <!-- MODAL: PIN OPERATOR                                       -->
     <!-- ========================================================= -->
     <div id="pinModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-sm p-6 space-y-4 shadow-2xl">
@@ -422,49 +523,85 @@
     <div id="toastContainer" class="fixed bottom-4 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 sm:max-w-sm pointer-events-none"></div>
 
     <!-- ========================================================= -->
-    <!-- LOGIKA APLIKASI (LOCAL DEFAULT + PLUG-AND-PLAY SUPABASE)  -->
+    <!-- LOGIKA APLIKASI (GENIUS 2027 TOP RANKS)                   -->
     <!-- ========================================================= -->
     <script>
         // ============================================================
-        // 1. KONFIGURASI SUPABASE (CUKUP ISI 2 BARIS INI SAJA!)
+        // 1. KONFIGURASI SUPABASE (DIPERTAHANKAN DARI FILE ANDA)
         // ============================================================
-        // Biarkan kosong ('') jika ingin menjalankan website mentah secara lokal.
-        // Setelah mengikuti panduan-supabase-vercel.md, tempel URL & Publishable Key di sini:
-        const SUPABASE_URL = 'https://qjaermlhsheqzwvvpjke.supabase.co';             // Contoh: 'https://abcdefghijklm.supabase.co'
-        const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_4PrYXJvf6QOpiwSN6iCE1Q_t-2yFs1z'; // Contoh: 'sb_publishable_xxxx' (atau legacy anon key)
+        const SUPABASE_URL = 'https://qjaermlhsheqzwvvpjke.supabase.co';
+        const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_4PrYXJvf6QOpiwSN6iCE1Q_t-2yFs1z';
 
-        // Nama tabel di Supabase (harus sama dengan yang ada di setup-supabase.sql)
+        // Nama tabel di Supabase (tetap sama agar tidak perlu ulang SQL/deploy)
         const SUPABASE_TABLE = 'leaderboard_students';
 
-        // Opsional: isi jika ingin melindungi tombol Mode Operator dengan PIN (contoh: '1234').
-        // Catatan keamanan: PIN di sisi browser hanya mencegah klik tidak sengaja.
+        // PIN Operator (catatan: proteksi sisi browser untuk mencegah klik tidak sengaja)
         const OPERATOR_PIN = '0809';
+
+        // Batas kapasitas jumlah siswa
+        const MIN_STUDENTS = 10;
+        const MAX_STUDENTS = 360;
 
         // ============================================================
         // 2. KONSTANTA & STATE APLIKASI
         // ============================================================
-        const LOCAL_STORAGE_KEY = 'papan_peringkat_5_siswa_v1';
+        const LOCAL_STORAGE_KEY = 'genius_2027_top_ranks_v1';
         const PIN_SESSION_KEY = 'papan_peringkat_operator_unlocked';
+        const IMPORT_CHUNK_SIZE = 100;
+        const FLUSH_DEBOUNCE_MS = 180;
+        const FLUSH_MAX_WAIT_MS = 650;
 
+        // 10 data contoh (sudah memenuhi batas minimal 10 siswa)
         const SAMPLE_STUDENTS = [
             { nama: 'Nadia Putri Maharani', nis: '1042', kelas: 'XII.F3', skor: 96 },
             { nama: 'Raka Pratama Wijaya', nis: '1018', kelas: 'XII.F1', skor: 92 },
             { nama: 'Siti Aisyah Rahma', nis: '1075', kelas: 'XII.F3', skor: 89 },
             { nama: 'Dimas Aditya Saputra', nis: '1029', kelas: 'XII.F2', skor: 85 },
-            { nama: 'Bima Mahendra Putra', nis: '1054', kelas: 'XII.F4', skor: 82 }
+            { nama: 'Bima Mahendra Putra', nis: '1054', kelas: 'XII.F4', skor: 82 },
+            { nama: 'Aulia Kartika Dewi', nis: '1061', kelas: 'XII.F5', skor: 79 },
+            { nama: 'Fajar Nugroho', nis: '1088', kelas: 'XII.F1', skor: 76 },
+            { nama: 'Zahra Amelia Putri', nis: '1093', kelas: 'XII.F2', skor: 73 },
+            { nama: 'Rizky Hidayatullah', nis: '1104', kelas: 'XII.F4', skor: 70 },
+            { nama: 'Intan Permata Sari', nis: '1117', kelas: 'XII.F5', skor: 68 }
         ];
 
         let supabaseClient = null;
         let realtimeChannel = null;
         let isSupabaseMode = false;
 
-        let students = [];
-        let currentMode = 'viewer'; // 'viewer' | 'operator'
+        // Data master siswa (diakses cepat via Map id -> object)
+        let studentsById = new Map();
+        // Daftar siswa terurut live khusus tampilan PENONTON
+        let liveStudents = [];
+
+        // State terkunci khusus tampilan OPERATOR (tidak berubah saat skor diedit!)
+        let operatorSortMode = 'nis';     // 'nis' | 'nama' | 'kelas_nama' | 'rank_snapshot'
+        let operatorOrderIds = [];        // urutan ID baris terkunci di Operator
+        let operatorRankById = new Map(); // nomor peringkat/urut terkunci saat snapshot
+        let operatorClassFilter = '';
+        let operatorPageSize = 50;
+        let operatorPage = 1;
+        let operatorOrderDirty = false;   // indikator bahwa peringkat live telah bergeser dari snapshot
+        let operatorRowEls = new Map();   // id -> element baris DOM untuk patch in-place
+
+        // Antrean optimistik klik cepat (+1 / +5 / -1 / -5) agar spam klik aman & tidak loncat
+        let pendingDeltaById = new Map();     // id -> total delta belum dikirim
+        let sentDeltaById = new Map();        // id -> delta sedang dikirim ke Supabase
+        let pendingExactById = new Map();     // id -> skor target manual jika operator klik Set saat request jalan
+        let flushTimerById = new Map();       // id -> timeoutId
+        let firstClickTimeById = new Map();   // id -> timestamp klik pertama dalam batch
+        let deferredRealtimeById = new Map(); // id -> payload.new saat request in-flight
+
+        // UI state lainnya
+        let currentMode = 'viewer';       // 'viewer' | 'operator'
+        let viewerLimit = 5;              // default Top 5; opsi: 5, 10, 25, 0 (semua)
+        let viewerSearchQuery = '';
         let searchQuery = '';
         let pendingCsvRows = [];
         let confirmCallback = null;
         let highlightedStudentId = null;
         let highlightTimer = null;
+        let viewerRenderScheduled = false;
 
         // ============================================================
         // 3. HELPER UTILITAS
@@ -478,11 +615,24 @@
                 .replace(/'/g, '&#39;');
         }
 
+        function cssEscape(value) {
+            if (window.CSS && typeof window.CSS.escape === 'function') {
+                return window.CSS.escape(String(value));
+            }
+            return String(value).replace(/["\\]/g, '\\$&');
+        }
+
         function normalizeNis(raw) {
             const cleaned = String(raw ?? '').trim().replace(/\D/g, '');
             if (!cleaned) return '0000';
             if (cleaned.length <= 4) return cleaned.padStart(4, '0');
             return cleaned.slice(0, 4);
+        }
+
+        function roundScore(value) {
+            const num = Number(value);
+            if (!Number.isFinite(num)) return 0;
+            return Number(num.toFixed(2));
         }
 
         function formatScore(value) {
@@ -498,13 +648,62 @@
             return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
         }
 
-        function sortStudents(list) {
+        function naturalCompare(a, b) {
+            return String(a ?? '').localeCompare(String(b ?? ''), 'id', { numeric: true, sensitivity: 'base' });
+        }
+
+        function getPendingTotalDelta(idKey) {
+            return roundScore((pendingDeltaById.get(idKey) || 0) + (sentDeltaById.get(idKey) || 0));
+        }
+
+        function getEffectiveScore(student) {
+            if (!student) return 0;
+            const idKey = String(student.id);
+            if (pendingExactById.has(idKey)) {
+                return roundScore(pendingExactById.get(idKey));
+            }
+            return roundScore((Number(student.skor) || 0) + getPendingTotalDelta(idKey));
+        }
+
+        function totalPendingSaves() {
+            const keys = new Set([
+                ...pendingDeltaById.keys(),
+                ...sentDeltaById.keys(),
+                ...pendingExactById.keys()
+            ]);
+            let count = 0;
+            for (const k of keys) {
+                if ((pendingDeltaById.get(k) || 0) !== 0 || sentDeltaById.has(k) || pendingExactById.has(k)) {
+                    count++;
+                }
+            }
+            return count;
+        }
+
+        function updatePendingGlobalBadge() {
+            const badge = document.getElementById('pendingGlobalBadge');
+            const total = totalPendingSaves();
+            if (total > 0) {
+                badge.textContent = `Menyimpan ${total} siswa...`;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function sortStudentsLive(list) {
             return [...list].sort((a, b) => {
-                if (b.skor !== a.skor) return b.skor - a.skor;
-                const byName = String(a.nama).localeCompare(String(b.nama), 'id');
+                const sa = getEffectiveScore(a);
+                const sb = getEffectiveScore(b);
+                if (sb !== sa) return sb - sa;
+                const byName = naturalCompare(a.nama, b.nama);
                 if (byName !== 0) return byName;
-                return String(a.nis).localeCompare(String(b.nis), 'id');
+                return naturalCompare(a.nis, b.nis);
             });
+        }
+
+        function recomputeLiveList() {
+            liveStudents = sortStudentsLive(Array.from(studentsById.values()));
         }
 
         function normalizeStudentRow(row) {
@@ -533,7 +732,7 @@
             if (highlightTimer) clearTimeout(highlightTimer);
             highlightTimer = setTimeout(() => {
                 highlightedStudentId = null;
-                renderViewer();
+                scheduleViewerRender();
             }, 1400);
         }
 
@@ -593,6 +792,7 @@
             const styleMap = {
                 success: 'bg-emerald-950/95 border-emerald-500/40 text-emerald-200',
                 error: 'bg-rose-950/95 border-rose-500/40 text-rose-200',
+                warn: 'bg-amber-950/95 border-amber-500/40 text-amber-200',
                 info: 'bg-slate-900/95 border-slate-700 text-slate-100'
             };
             el.className = `pointer-events-auto px-4 py-3 rounded-2xl border text-xs sm:text-sm font-medium shadow-2xl backdrop-blur-md transition-all duration-200 ${styleMap[type] || styleMap.info}`;
@@ -602,7 +802,7 @@
                 el.style.opacity = '0';
                 el.style.transform = 'translateY(8px)';
                 setTimeout(() => el.remove(), 220);
-            }, 3000);
+            }, 3200);
         }
 
         function openModal(id) {
@@ -620,8 +820,16 @@
             openModal('confirmModal');
         }
 
+        function debounce(fn, ms) {
+            let t;
+            return (...args) => {
+                clearTimeout(t);
+                t = setTimeout(() => fn(...args), ms);
+            };
+        }
+
         // ============================================================
-        // 4. MODE LOKAL (localStorage) — JALAN LANGSUNG TANPA ERROR
+        // 4. MODE LOKAL (CADANGAN JIKA OFFLINE / URL KOSONG)
         // ============================================================
         function loadLocalData() {
             try {
@@ -629,21 +837,30 @@
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (Array.isArray(parsed)) {
-                        students = sortStudents(parsed.map(normalizeStudentRow));
+                        studentsById = new Map();
+                        for (const item of parsed) {
+                            const norm = normalizeStudentRow(item);
+                            studentsById.set(String(norm.id), norm);
+                        }
+                        recomputeLiveList();
                         return;
                     }
                 }
             } catch (err) {
                 console.warn('Gagal membaca localStorage:', err);
             }
-            // Data awal contoh supaya tampilan langsung hidup saat pertama dibuka
-            students = sortStudents(SAMPLE_STUDENTS.map(normalizeStudentRow));
+            studentsById = new Map();
+            for (const item of SAMPLE_STUDENTS) {
+                const norm = normalizeStudentRow(item);
+                studentsById.set(String(norm.id), norm);
+            }
+            recomputeLiveList();
             saveLocalData();
         }
 
         function saveLocalData() {
             try {
-                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(students));
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(Array.from(studentsById.values())));
             } catch (err) {
                 console.warn('Gagal menyimpan localStorage:', err);
             }
@@ -660,34 +877,59 @@
             updateLastUpdated('Siap');
             showInfoBanner(
                 bannerMessageHtml || `
-                    <p class="font-semibold text-amber-300">Website berjalan dalam Mode Lokal (versi mentah siap pakai)</p>
+                    <p class="font-semibold text-amber-300">Website berjalan dalam Mode Lokal</p>
                     <p class="leading-relaxed text-amber-200/90">
-                        Perubahan skor tersimpan di browser perangkat ini saja (belum tersinkron ke perangkat lain).
-                        Untuk mengaktifkan sinkronisasi <strong>live antar perangkat</strong>, isi
-                        <code class="px-1.5 py-0.5 rounded bg-slate-950/70 text-amber-300">SUPABASE_URL</code> dan
-                        <code class="px-1.5 py-0.5 rounded bg-slate-950/70 text-amber-300">SUPABASE_PUBLISHABLE_KEY</code>
-                        mengikuti file <strong>panduan-supabase-vercel.md</strong>.
+                        Perubahan skor tersimpan di browser perangkat ini saja. Periksa kembali konfigurasi Supabase jika ingin sinkronisasi live antar perangkat.
                     </p>
                 `,
                 'amber'
             );
-            renderAll();
+            refreshClassDropdown();
+            rebuildOperatorOrder();
+            renderViewer();
+            renderOperator();
+            updateCapacityUI();
         }
 
         // ============================================================
         // 5. MODE SUPABASE REALTIME (SINKRON ANTAR PERANGKAT)
         // ============================================================
-        async function fetchSupabaseStudents() {
-            const { data, error } = await supabaseClient
-                .from(SUPABASE_TABLE)
-                .select('id, nama, nis, kelas, skor, updated_at')
-                .order('skor', { ascending: false })
-                .order('nama', { ascending: true });
+        async function fetchSupabaseStudents(rebuildOrder = true) {
+            const allRows = [];
+            const chunk = 500;
+            let from = 0;
 
-            if (error) throw error;
-            students = sortStudents((data || []).map(normalizeStudentRow));
+            while (true) {
+                const { data, error } = await supabaseClient
+                    .from(SUPABASE_TABLE)
+                    .select('id, nama, nis, kelas, skor, updated_at')
+                    .order('id', { ascending: true })
+                    .range(from, from + chunk - 1);
+
+                if (error) throw error;
+                if (data && data.length > 0) allRows.push(...data);
+                if (!data || data.length < chunk) break;
+                from += chunk;
+            }
+
+            // Kosongkan antrean lokal hanya jika tidak sedang in-flight
+            studentsById = new Map();
+            for (const row of allRows) {
+                const norm = normalizeStudentRow(row);
+                studentsById.set(String(norm.id), norm);
+            }
+
+            recomputeLiveList();
+            refreshClassDropdown();
+            if (rebuildOrder || operatorOrderIds.length === 0) {
+                rebuildOperatorOrder();
+            } else {
+                syncMissingOperatorIds();
+            }
             updateLastUpdated('Tersinkron');
-            renderAll();
+            renderViewer();
+            renderOperator();
+            updateCapacityUI();
         }
 
         function subscribeSupabaseRealtime() {
@@ -709,33 +951,78 @@
                         try {
                             if (payload.eventType === 'INSERT' && payload.new) {
                                 const newRow = normalizeStudentRow(payload.new);
-                                if (!students.some(s => String(s.id) === String(newRow.id))) {
-                                    students.push(newRow);
+                                const idKey = String(newRow.id);
+                                const isNew = !studentsById.has(idKey);
+                                studentsById.set(idKey, newRow);
+                                recomputeLiveList();
+                                refreshClassDropdown();
+                                if (isNew && !operatorOrderIds.includes(idKey)) {
+                                    // Tambahkan di paling bawah agar baris yang sedang diedit operator TIDAK bergeser!
+                                    operatorOrderIds.push(idKey);
+                                    operatorRankById.set(idKey, operatorOrderIds.length);
+                                    operatorOrderDirty = true;
+                                    updateOrderDirtyIndicator();
                                 }
-                                flashStudent(newRow.id);
+                                flashStudent(idKey);
+                                updateLastUpdated('Update live');
+                                scheduleViewerRender();
+                                updateCapacityUI();
+                                if (currentMode === 'operator') {
+                                    if (isNew) {
+                                        renderOperator();
+                                    } else {
+                                        patchOperatorRow(idKey);
+                                    }
+                                }
                             } else if (payload.eventType === 'UPDATE' && payload.new) {
                                 const updated = normalizeStudentRow(payload.new);
-                                const idx = students.findIndex(s => String(s.id) === String(updated.id));
-                                if (idx !== -1) {
-                                    students[idx] = updated;
-                                } else {
-                                    students.push(updated);
-                                }
-                                flashStudent(updated.id);
-                            } else if (payload.eventType === 'DELETE' && payload.old) {
-                                const deletedId = payload.old.id;
-                                students = students.filter(s => String(s.id) !== String(deletedId));
-                            } else {
-                                fetchSupabaseStudents().catch(console.error);
-                                return;
-                            }
+                                const idKey = String(updated.id);
 
-                            students = sortStudents(students);
-                            updateLastUpdated('Update live');
-                            renderAll();
+                                // Tunda event realtime jika siswa ini sedang dalam proses simpan dari perangkat ini
+                                // agar skor yang ditampilkan tidak melompat/berkedip!
+                                if (sentDeltaById.has(idKey) || pendingExactById.has(idKey)) {
+                                    deferredRealtimeById.set(idKey, updated);
+                                    return;
+                                }
+
+                                const existing = studentsById.get(idKey);
+                                const metaChanged = !existing || existing.nama !== updated.nama || existing.kelas !== updated.kelas || existing.nis !== updated.nis;
+                                studentsById.set(idKey, updated);
+                                if (!operatorOrderIds.includes(idKey)) {
+                                    operatorOrderIds.push(idKey);
+                                    operatorRankById.set(idKey, operatorOrderIds.length);
+                                }
+
+                                recomputeLiveList();
+                                operatorOrderDirty = true;
+                                updateOrderDirtyIndicator();
+                                flashStudent(idKey);
+                                updateLastUpdated('Update live');
+                                scheduleViewerRender();
+
+                                if (metaChanged) refreshClassDropdown();
+                                // PENTING: di Panel Operator, JANGAN re-sort / rebuild tabel! Patch baris di tempat saja.
+                                patchOperatorRow(idKey);
+                            } else if (payload.eventType === 'DELETE' && payload.old) {
+                                const deletedId = String(payload.old.id);
+                                studentsById.delete(deletedId);
+                                operatorOrderIds = operatorOrderIds.filter(k => k !== deletedId);
+                                operatorRankById.delete(deletedId);
+                                clearPendingForStudent(deletedId);
+                                recomputeLiveList();
+                                refreshClassDropdown();
+                                updateLastUpdated('Update live');
+                                scheduleViewerRender();
+                                updateCapacityUI();
+                                if (currentMode === 'operator') {
+                                    renderOperator();
+                                }
+                            } else {
+                                fetchSupabaseStudents(false).catch(console.error);
+                            }
                         } catch (err) {
                             console.error('Gagal memproses event realtime:', err);
-                            fetchSupabaseStudents().catch(console.error);
+                            fetchSupabaseStudents(false).catch(console.error);
                         }
                     }
                 )
@@ -749,8 +1036,7 @@
                             `
                                 <p class="font-semibold text-rose-300">Saluran Realtime Supabase belum aktif</p>
                                 <p class="text-rose-200/90 leading-relaxed">
-                                    Pastikan Anda sudah menjalankan seluruh isi file <strong>setup-supabase.sql</strong> di SQL Editor Supabase
-                                    dan mengaktifkan tabel <code>${escapeHtml(SUPABASE_TABLE)}</code> pada publikasi <code>supabase_realtime</code>.
+                                    Pastikan tabel <code>${escapeHtml(SUPABASE_TABLE)}</code> aktif pada publikasi <code>supabase_realtime</code> di Supabase.
                                 </p>
                             `,
                             'rose'
@@ -775,7 +1061,7 @@
                 const cleanKey = SUPABASE_PUBLISHABLE_KEY.trim();
 
                 supabaseClient = window.supabase.createClient(cleanUrl, cleanKey);
-                await fetchSupabaseStudents();
+                await fetchSupabaseStudents(true);
                 subscribeSupabaseRealtime();
             } catch (err) {
                 console.error('Supabase init error:', err);
@@ -785,8 +1071,7 @@
                         <p class="font-semibold text-rose-300">Gagal terhubung ke Supabase</p>
                         <p class="text-rose-200/90 leading-relaxed">
                             Pesan error: <code>${escapeHtml(err.message || err)}</code>.<br />
-                            Periksa kembali <code>SUPABASE_URL</code>, <code>SUPABASE_PUBLISHABLE_KEY</code>, dan pastikan query
-                            <strong>setup-supabase.sql</strong> sudah dijalankan.
+                            Periksa koneksi internet, <code>SUPABASE_URL</code>, dan <code>SUPABASE_PUBLISHABLE_KEY</code>.
                         </p>
                         <div class="flex flex-wrap gap-2 pt-1">
                             <button type="button" id="btnRetrySupabase" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold">Coba Hubungkan Lagi</button>
@@ -803,7 +1088,11 @@
 
                 isSupabaseMode = false;
                 loadLocalData();
-                renderAll();
+                refreshClassDropdown();
+                rebuildOperatorOrder();
+                renderViewer();
+                renderOperator();
+                updateCapacityUI();
             }
         }
 
@@ -816,130 +1105,500 @@
         }
 
         // ============================================================
-        // 6. OPERASI DATA (CRUD OTOMATIS LOKAL / SUPABASE)
+        // 6. MANAJEMEN URUTAN TERKUNCI OPERATOR & KAPASITAS
         // ============================================================
-        async function adjustScore(studentId, delta) {
-            const target = students.find(s => String(s.id) === String(studentId));
+        function rebuildOperatorOrder() {
+            const list = Array.from(studentsById.values());
+            // Hitung peringkat skor snapshot saat ini
+            const sortedByScore = [...list].sort((a, b) => {
+                const sa = getEffectiveScore(a);
+                const sb = getEffectiveScore(b);
+                if (sb !== sa) return sb - sa;
+                const byName = naturalCompare(a.nama, b.nama);
+                if (byName !== 0) return byName;
+                return naturalCompare(a.nis, b.nis);
+            });
+
+            const scoreRankMap = new Map();
+            let currentRank = 1;
+            sortedByScore.forEach((s, idx) => {
+                if (idx > 0 && getEffectiveScore(s) < getEffectiveScore(sortedByScore[idx - 1])) {
+                    currentRank = idx + 1;
+                }
+                scoreRankMap.set(String(s.id), currentRank);
+            });
+
+            let ordered = [];
+            if (operatorSortMode === 'nama') {
+                ordered = [...list].sort((a, b) => {
+                    const c = naturalCompare(a.nama, b.nama);
+                    return c !== 0 ? c : naturalCompare(a.nis, b.nis);
+                });
+            } else if (operatorSortMode === 'kelas_nama') {
+                ordered = [...list].sort((a, b) => {
+                    const kc = naturalCompare(a.kelas, b.kelas);
+                    if (kc !== 0) return kc;
+                    const nc = naturalCompare(a.nama, b.nama);
+                    return nc !== 0 ? nc : naturalCompare(a.nis, b.nis);
+                });
+            } else if (operatorSortMode === 'rank_snapshot') {
+                ordered = sortedByScore;
+            } else {
+                // Default: NIS (permanen & paling aman untuk operator!)
+                ordered = [...list].sort((a, b) => {
+                    const nc = naturalCompare(a.nis, b.nis);
+                    return nc !== 0 ? nc : naturalCompare(a.nama, b.nama);
+                });
+            }
+
+            operatorOrderIds = ordered.map(s => String(s.id));
+            operatorRankById = new Map();
+            ordered.forEach((s, idx) => {
+                const idKey = String(s.id);
+                // Di mode snapshot skor, tampilkan nomor peringkat terkunci saat snapshot.
+                // Di mode lainnya, tampilkan nomor urut baris terkunci (1..N).
+                operatorRankById.set(idKey, operatorSortMode === 'rank_snapshot' ? (scoreRankMap.get(idKey) || idx + 1) : (idx + 1));
+            });
+
+            operatorOrderDirty = false;
+            updateOrderDirtyIndicator();
+
+            const labels = {
+                nis: 'Terkunci: NIS',
+                nama: 'Terkunci: Nama A–Z',
+                kelas_nama: 'Terkunci: Kelas & Nama',
+                rank_snapshot: 'Terkunci: Snapshot Skor'
+            };
+            document.getElementById('operatorOrderLabel').textContent = labels[operatorSortMode] || 'Terkunci';
+        }
+
+        function syncMissingOperatorIds() {
+            const validSet = new Set(Array.from(studentsById.keys()));
+            operatorOrderIds = operatorOrderIds.filter(k => validSet.has(k));
+            for (const idKey of validSet) {
+                if (!operatorOrderIds.includes(idKey)) {
+                    operatorOrderIds.push(idKey);
+                    operatorRankById.set(idKey, operatorOrderIds.length);
+                }
+            }
+        }
+
+        function updateOrderDirtyIndicator() {
+            const dot = document.getElementById('orderDirtyDot');
+            if (!dot) return;
+            dot.classList.toggle('hidden', !operatorOrderDirty || operatorSortMode !== 'rank_snapshot');
+        }
+
+        function refreshClassDropdown() {
+            const sel = document.getElementById('operatorClassFilter');
+            const current = sel.value;
+            const classes = Array.from(new Set(
+                Array.from(studentsById.values()).map(s => s.kelas).filter(Boolean)
+            )).sort(naturalCompare);
+
+            sel.innerHTML = '<option value="">Semua Kelas</option>' +
+                classes.map(k => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join('');
+            operatorClassFilter = classes.includes(current) ? current : '';
+            sel.value = operatorClassFilter;
+        }
+
+        function updateCapacityUI() {
+            const count = studentsById.size;
+            const pct = Math.min(100, Math.round((count / MAX_STUDENTS) * 100));
+            const bar = document.getElementById('capacityBar');
+            const badge = document.getElementById('capacityBadge');
+            const hint = document.getElementById('capacityHint');
+            const warnBanner = document.getElementById('capacityWarningBanner');
+            const btnAdd = document.getElementById('btnAddStudent');
+
+            bar.style.width = pct + '%';
+            badge.textContent = `${count} / ${MAX_STUDENTS} siswa (min. ${MIN_STUDENTS})`;
+
+            if (count < MIN_STUDENTS) {
+                const kurang = MIN_STUDENTS - count;
+                bar.className = 'h-full bg-amber-400 transition-all duration-300';
+                badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35';
+                hint.textContent = `Kurang ${kurang} siswa untuk mencapai batas minimal ${MIN_STUDENTS} siswa.`;
+                warnBanner.className = 'rounded-2xl border border-amber-500/35 bg-amber-500/10 text-amber-200 p-3.5 text-xs sm:text-sm';
+                warnBanner.innerHTML = `<strong>Perhatian:</strong> Saat ini terdaftar <strong>${count} siswa</strong> (batas minimal adalah <strong>${MIN_STUDENTS} siswa</strong>). Tambahkan <strong>${kurang} siswa lagi</strong> atau impor file CSV Anda.`;
+                warnBanner.classList.remove('hidden');
+                btnAdd.classList.remove('opacity-60');
+            } else if (count >= MAX_STUDENTS) {
+                bar.className = 'h-full bg-rose-500 transition-all duration-300';
+                badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/35';
+                hint.textContent = `Kapasitas penuh (${MAX_STUDENTS} siswa). Hapus siswa terlebih dahulu sebelum menambah baru.`;
+                warnBanner.className = 'rounded-2xl border border-rose-500/35 bg-rose-500/10 text-rose-200 p-3.5 text-xs sm:text-sm';
+                warnBanner.innerHTML = `<strong>Kapasitas penuh:</strong> Jumlah siswa sudah mencapai batas maksimal <strong>${MAX_STUDENTS} siswa</strong>. Tombol Tambah Siswa tidak dapat menambah lagi.`;
+                warnBanner.classList.remove('hidden');
+                btnAdd.classList.add('opacity-60');
+            } else {
+                const sisa = MAX_STUDENTS - count;
+                bar.className = 'h-full bg-emerald-500 transition-all duration-300';
+                badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35';
+                hint.textContent = `Kapasitas aman. Tersedia ${sisa} slot tambahan sebelum batas maksimal ${MAX_STUDENTS} siswa.`;
+                warnBanner.classList.add('hidden');
+                btnAdd.classList.remove('opacity-60');
+            }
+        }
+
+        // ============================================================
+        // 7. OPERASI DATA & ANTREAN KLIK CEPAT (+1/+5/-1/-5 ANTI LONCAT)
+        // ============================================================
+        function clearPendingForStudent(idKey) {
+            const t = flushTimerById.get(idKey);
+            if (t) clearTimeout(t);
+            flushTimerById.delete(idKey);
+            firstClickTimeById.delete(idKey);
+            pendingDeltaById.delete(idKey);
+            sentDeltaById.delete(idKey);
+            pendingExactById.delete(idKey);
+            deferredRealtimeById.delete(idKey);
+            updatePendingGlobalBadge();
+        }
+
+        function adjustScore(studentId, delta) {
+            const idKey = String(studentId);
+            const target = studentsById.get(idKey);
             if (!target) return;
-            const nextScore = Number((Number(target.skor) + Number(delta)).toFixed(2));
-            await setExactScore(studentId, nextScore, true);
+
+            if (!isSupabaseMode) {
+                const next = roundScore(Number(target.skor) + Number(delta));
+                target.skor = next;
+                target.updated_at = new Date().toISOString();
+                saveLocalData();
+                recomputeLiveList();
+                operatorOrderDirty = true;
+                updateOrderDirtyIndicator();
+                flashStudent(idKey);
+                updateLastUpdated('Diperbarui');
+                scheduleViewerRender();
+                patchOperatorRow(idKey);
+                return;
+            }
+
+            // Jika sebelumnya ada Set manual yang tertunda, jadikan basis angka baru
+            if (pendingExactById.has(idKey)) {
+                const exactTarget = Number(pendingExactById.get(idKey));
+                pendingExactById.delete(idKey);
+                pendingDeltaById.set(idKey, roundScore(exactTarget + Number(delta) - Number(target.skor) - (sentDeltaById.get(idKey) || 0)));
+            } else {
+                pendingDeltaById.set(idKey, roundScore((pendingDeltaById.get(idKey) || 0) + Number(delta)));
+            }
+
+            recomputeLiveList();
+            operatorOrderDirty = true;
+            updateOrderDirtyIndicator();
+            flashStudent(idKey);
+            scheduleViewerRender();
+            patchOperatorRow(idKey);
+            updatePendingGlobalBadge();
+
+            if (!firstClickTimeById.has(idKey)) {
+                firstClickTimeById.set(idKey, Date.now());
+            }
+            const elapsed = Date.now() - firstClickTimeById.get(idKey);
+            const prevTimer = flushTimerById.get(idKey);
+            if (prevTimer) clearTimeout(prevTimer);
+
+            const delay = elapsed >= FLUSH_MAX_WAIT_MS ? 0 : FLUSH_DEBOUNCE_MS;
+            flushTimerById.set(idKey, setTimeout(() => flushStudentScore(idKey), delay));
         }
 
         async function setExactScore(studentId, rawValue, silentToast = false) {
+            const idKey = String(studentId);
             const parsed = Number(rawValue);
             if (!Number.isFinite(parsed)) {
                 showToast('Skor harus berupa angka yang valid.', 'error');
                 return;
             }
-            const cleanScore = Number(parsed.toFixed(2));
+            const cleanScore = roundScore(parsed);
+            const target = studentsById.get(idKey);
+            if (!target) return;
 
             if (!isSupabaseMode) {
-                const target = students.find(s => String(s.id) === String(studentId));
-                if (!target) return;
                 target.skor = cleanScore;
                 target.updated_at = new Date().toISOString();
-                students = sortStudents(students);
-                flashStudent(target.id);
                 saveLocalData();
+                recomputeLiveList();
+                operatorOrderDirty = true;
+                updateOrderDirtyIndicator();
+                flashStudent(idKey);
                 updateLastUpdated('Diperbarui');
-                renderAll();
+                scheduleViewerRender();
+                patchOperatorRow(idKey);
                 if (!silentToast) showToast('Skor diperbarui (Mode Lokal).', 'success');
                 return;
             }
 
+            // Batalkan delta antrean yang belum terkirim & simpan target exact
+            const t = flushTimerById.get(idKey);
+            if (t) clearTimeout(t);
+            flushTimerById.delete(idKey);
+            firstClickTimeById.delete(idKey);
+            pendingDeltaById.delete(idKey);
+            pendingExactById.set(idKey, cleanScore);
+
+            recomputeLiveList();
+            operatorOrderDirty = true;
+            updateOrderDirtyIndicator();
+            flashStudent(idKey);
+            scheduleViewerRender();
+            patchOperatorRow(idKey);
+            updatePendingGlobalBadge();
+
+            if (!sentDeltaById.has(idKey)) {
+                await flushStudentScore(idKey, !silentToast);
+            }
+        }
+
+        async function flushStudentScore(idKey, showSuccessToast = false) {
+            const t = flushTimerById.get(idKey);
+            if (t) clearTimeout(t);
+            flushTimerById.delete(idKey);
+            firstClickTimeById.delete(idKey);
+
+            // Hanya satu request aktif per siswa agar urutan nilai akurat
+            if (sentDeltaById.has(idKey)) return;
+
+            const target = studentsById.get(idKey);
+            if (!target) {
+                clearPendingForStudent(idKey);
+                return;
+            }
+
+            let nextScore = null;
+            let sentDelta = 0;
+            let isExact = false;
+
+            if (pendingExactById.has(idKey)) {
+                nextScore = roundScore(pendingExactById.get(idKey));
+                sentDelta = roundScore(nextScore - Number(target.skor));
+                isExact = true;
+                pendingExactById.delete(idKey);
+            } else {
+                const d = pendingDeltaById.get(idKey) || 0;
+                if (d === 0) {
+                    patchOperatorRow(idKey);
+                    updatePendingGlobalBadge();
+                    return;
+                }
+                pendingDeltaById.delete(idKey);
+                sentDelta = roundScore(d);
+                nextScore = roundScore(Number(target.skor) + sentDelta);
+            }
+
+            sentDeltaById.set(idKey, sentDelta);
+            patchOperatorRow(idKey);
+            updatePendingGlobalBadge();
+
             try {
+                const nowIso = new Date().toISOString();
                 const { error } = await supabaseClient
                     .from(SUPABASE_TABLE)
                     .update({
-                        skor: cleanScore,
-                        updated_at: new Date().toISOString()
+                        skor: nextScore,
+                        updated_at: nowIso
                     })
-                    .eq('id', studentId);
+                    .eq('id', target.id);
 
                 if (error) throw error;
-                if (!silentToast) showToast('Skor berhasil disinkronkan live!', 'success');
+
+                target.skor = nextScore;
+                target.updated_at = nowIso;
+                sentDeltaById.delete(idKey);
+                deferredRealtimeById.delete(idKey);
+
+                updateLastUpdated('Tersimpan live');
+                if (showSuccessToast) showToast('Skor berhasil disinkronkan live!', 'success');
+
+                // Jika ada klik tambahan masuk saat request berjalan, segera kirim lagi
+                if (pendingExactById.has(idKey) || (pendingDeltaById.get(idKey) || 0) !== 0) {
+                    await flushStudentScore(idKey, false);
+                } else {
+                    recomputeLiveList();
+                    scheduleViewerRender();
+                    patchOperatorRow(idKey);
+                    updatePendingGlobalBadge();
+                }
             } catch (err) {
                 console.error('Update skor error:', err);
-                showToast('Gagal mengubah skor: ' + (err.message || err), 'error');
+                sentDeltaById.delete(idKey);
+
+                // Kembalikan delta / exact yang gagal agar tidak hilang
+                if (isExact && !pendingExactById.has(idKey) && (pendingDeltaById.get(idKey) || 0) === 0) {
+                    pendingExactById.set(idKey, nextScore);
+                } else if (!isExact) {
+                    pendingDeltaById.set(idKey, roundScore((pendingDeltaById.get(idKey) || 0) + sentDelta));
+                }
+
+                const def = deferredRealtimeById.get(idKey);
+                if (def) {
+                    studentsById.set(idKey, def);
+                    deferredRealtimeById.delete(idKey);
+                }
+
+                recomputeLiveList();
+                scheduleViewerRender();
+                patchOperatorRow(idKey);
+                updatePendingGlobalBadge();
+                showToast('Gagal menyimpan skor: ' + (err.message || err), 'error');
             }
         }
 
         async function saveStudent(id, payload) {
+            const isNew = !id;
+            if (isNew && studentsById.size >= MAX_STUDENTS) {
+                showToast(`Kapasitas maksimal ${MAX_STUDENTS} siswa sudah tercapai!`, 'error');
+                return;
+            }
+
             const cleanData = {
                 nama: payload.nama.trim(),
                 nis: normalizeNis(payload.nis),
                 kelas: payload.kelas.trim().toUpperCase(),
-                skor: Number(Number(payload.skor).toFixed(2)),
+                skor: roundScore(payload.skor),
                 updated_at: new Date().toISOString()
             };
 
-            if (!isSupabaseMode) {
-                if (id) {
-                    const idx = students.findIndex(s => String(s.id) === String(id));
-                    if (idx !== -1) {
-                        students[idx] = { ...students[idx], ...cleanData };
-                    }
-                    flashStudent(id);
-                    showToast('Data siswa diperbarui (Mode Lokal).', 'success');
-                } else {
-                    const created = { id: createLocalId(), ...cleanData };
-                    students.push(created);
-                    flashStudent(created.id);
-                    showToast('Siswa baru ditambahkan (Mode Lokal).', 'success');
-                }
-                students = sortStudents(students);
-                saveLocalData();
-                updateLastUpdated('Diperbarui');
-                renderAll();
-                closeModal('studentModal');
-                return;
-            }
+            const btnSave = document.getElementById('btnSaveStudent');
+            btnSave.disabled = true;
 
             try {
+                if (!isSupabaseMode) {
+                    if (id) {
+                        const idKey = String(id);
+                        const prev = studentsById.get(idKey);
+                        if (prev) {
+                            studentsById.set(idKey, { ...prev, ...cleanData });
+                        }
+                        recomputeLiveList();
+                        refreshClassDropdown();
+                        operatorOrderDirty = true;
+                        updateOrderDirtyIndicator();
+                        patchOperatorRow(idKey);
+                        scheduleViewerRender();
+                        flashStudent(idKey);
+                        showToast('Data siswa diperbarui (Mode Lokal).', 'success');
+                    } else {
+                        const created = { id: createLocalId(), ...cleanData };
+                        const idKey = String(created.id);
+                        studentsById.set(idKey, created);
+                        operatorOrderIds.push(idKey);
+                        operatorRankById.set(idKey, operatorOrderIds.length);
+                        recomputeLiveList();
+                        refreshClassDropdown();
+                        updateCapacityUI();
+                        scheduleViewerRender();
+                        renderOperator();
+                        flashStudent(idKey);
+                        showToast('Siswa baru ditambahkan di bagian bawah daftar.', 'success');
+                    }
+                    saveLocalData();
+                    updateLastUpdated('Diperbarui');
+                    closeModal('studentModal');
+                    return;
+                }
+
                 if (id) {
+                    const idKey = String(id);
+                    clearPendingForStudent(idKey);
                     const { error } = await supabaseClient
                         .from(SUPABASE_TABLE)
                         .update(cleanData)
                         .eq('id', id);
                     if (error) throw error;
+
+                    const prev = studentsById.get(idKey);
+                    if (prev) {
+                        studentsById.set(idKey, { ...prev, ...cleanData });
+                        recomputeLiveList();
+                        refreshClassDropdown();
+                        patchOperatorRow(idKey);
+                        scheduleViewerRender();
+                    }
                     showToast('Data siswa berhasil diperbarui!', 'success');
                 } else {
-                    const { error } = await supabaseClient
+                    const { data, error } = await supabaseClient
                         .from(SUPABASE_TABLE)
-                        .insert([cleanData]);
+                        .insert([cleanData])
+                        .select('id, nama, nis, kelas, skor, updated_at')
+                        .single();
                     if (error) throw error;
-                    showToast('Siswa baru berhasil ditambahkan!', 'success');
+
+                    if (data) {
+                        const norm = normalizeStudentRow(data);
+                        const idKey = String(norm.id);
+                        studentsById.set(idKey, norm);
+                        if (!operatorOrderIds.includes(idKey)) {
+                            operatorOrderIds.push(idKey);
+                            operatorRankById.set(idKey, operatorOrderIds.length);
+                        }
+                        recomputeLiveList();
+                        refreshClassDropdown();
+                        updateCapacityUI();
+                        scheduleViewerRender();
+                        renderOperator();
+                    }
+                    showToast('Siswa baru berhasil ditambahkan di bagian bawah daftar!', 'success');
                 }
                 closeModal('studentModal');
             } catch (err) {
                 console.error('Save student error:', err);
                 showToast('Gagal menyimpan data: ' + (err.message || err), 'error');
+            } finally {
+                btnSave.disabled = false;
             }
         }
 
         function requestDeleteStudent(studentId) {
-            const target = students.find(s => String(s.id) === String(studentId));
+            const idKey = String(studentId);
+            const target = studentsById.get(idKey);
             if (!target) return;
+
+            if (studentsById.size <= MIN_STUDENTS) {
+                showToast(
+                    `Tidak dapat menghapus siswa! Jumlah minimal adalah ${MIN_STUDENTS} siswa (saat ini tersisa ${studentsById.size}). Gunakan Impor CSV → Ganti Semua Data jika ingin mengganti seluruh daftar.`,
+                    'warn'
+                );
+                return;
+            }
 
             openConfirmModal(
                 'Hapus Data Siswa?',
-                `Apakah Anda yakin ingin menghapus "${target.nama}" (NIS ${target.nis}) dari papan peringkat?`,
+                `Apakah Anda yakin ingin menghapus "${target.nama}" (NIS ${target.nis})? Sisa siswa akan menjadi ${studentsById.size - 1} orang.`,
                 async () => {
                     if (!isSupabaseMode) {
-                        students = students.filter(s => String(s.id) !== String(studentId));
+                        studentsById.delete(idKey);
+                        operatorOrderIds = operatorOrderIds.filter(k => k !== idKey);
+                        operatorRankById.delete(idKey);
+                        clearPendingForStudent(idKey);
                         saveLocalData();
+                        recomputeLiveList();
+                        refreshClassDropdown();
+                        updateCapacityUI();
                         updateLastUpdated('Diperbarui');
-                        renderAll();
+                        scheduleViewerRender();
+                        renderOperator();
                         showToast(`"${target.nama}" dihapus (Mode Lokal).`, 'success');
                         return;
                     }
 
                     try {
+                        clearPendingForStudent(idKey);
                         const { error } = await supabaseClient
                             .from(SUPABASE_TABLE)
                             .delete()
-                            .eq('id', studentId);
+                            .eq('id', target.id);
                         if (error) throw error;
+
+                        studentsById.delete(idKey);
+                        operatorOrderIds = operatorOrderIds.filter(k => k !== idKey);
+                        operatorRankById.delete(idKey);
+                        recomputeLiveList();
+                        refreshClassDropdown();
+                        updateCapacityUI();
+                        scheduleViewerRender();
+                        renderOperator();
                         showToast(`"${target.nama}" berhasil dihapus.`, 'success');
                     } catch (err) {
                         console.error('Delete student error:', err);
@@ -949,67 +1608,114 @@
             );
         }
 
-        async function replaceAllStudents(newList) {
+        async function replaceAllStudents(newList, onProgress = null) {
+            if (newList.length < MIN_STUDENTS || newList.length > MAX_STUDENTS) {
+                throw new Error(`Jumlah siswa harus antara ${MIN_STUDENTS} hingga ${MAX_STUDENTS} orang (file berisi ${newList.length}).`);
+            }
+
             const cleanRows = newList.map(item => ({
                 nama: String(item.nama || 'Tanpa Nama').trim(),
                 nis: normalizeNis(item.nis),
                 kelas: String(item.kelas || '-').trim().toUpperCase(),
-                skor: Number.isFinite(Number(item.skor)) ? Number(Number(item.skor).toFixed(2)) : 0,
+                skor: Number.isFinite(Number(item.skor)) ? roundScore(item.skor) : 0,
                 updated_at: new Date().toISOString()
             }));
 
+            // Bersihkan seluruh antrean tertunda
+            for (const key of Array.from(flushTimerById.keys())) clearPendingForStudent(key);
+            pendingDeltaById.clear();
+            sentDeltaById.clear();
+            pendingExactById.clear();
+            deferredRealtimeById.clear();
+            updatePendingGlobalBadge();
+
             if (!isSupabaseMode) {
-                students = sortStudents(cleanRows.map(r => ({ id: createLocalId(), ...r })));
+                studentsById = new Map();
+                for (const r of cleanRows) {
+                    const norm = normalizeStudentRow({ id: createLocalId(), ...r });
+                    studentsById.set(String(norm.id), norm);
+                }
                 saveLocalData();
+                recomputeLiveList();
+                refreshClassDropdown();
+                rebuildOperatorOrder();
+                operatorPage = 1;
                 updateLastUpdated('Diperbarui');
-                renderAll();
+                renderViewer();
+                renderOperator();
+                updateCapacityUI();
                 return;
             }
 
-            // Hapus semua baris lama lalu masukkan baris baru
+            if (onProgress) onProgress('Menghapus data lama di Supabase...');
             const { error: deleteError } = await supabaseClient
                 .from(SUPABASE_TABLE)
                 .delete()
                 .not('id', 'is', null);
             if (deleteError) throw deleteError;
 
-            if (cleanRows.length > 0) {
+            // Insert bertahap per 100 baris agar stabil untuk 360 siswa
+            for (let i = 0; i < cleanRows.length; i += IMPORT_CHUNK_SIZE) {
+                const chunk = cleanRows.slice(i, i + IMPORT_CHUNK_SIZE);
+                if (onProgress) onProgress(`Mengimpor ${Math.min(i + chunk.length, cleanRows.length)} / ${cleanRows.length} siswa...`);
                 const { error: insertError } = await supabaseClient
                     .from(SUPABASE_TABLE)
-                    .insert(cleanRows);
+                    .insert(chunk);
                 if (insertError) throw insertError;
             }
 
-            await fetchSupabaseStudents();
+            if (onProgress) onProgress('Memuat ulang daftar siswa...');
+            operatorPage = 1;
+            await fetchSupabaseStudents(true);
         }
 
-        async function appendStudents(newList) {
+        async function appendStudents(newList, onProgress = null) {
+            if (studentsById.size + newList.length > MAX_STUDENTS) {
+                const sisa = Math.max(0, MAX_STUDENTS - studentsById.size);
+                throw new Error(`Melebihi batas maksimal ${MAX_STUDENTS} siswa! Sisa slot saat ini hanya ${sisa} siswa.`);
+            }
+
             const cleanRows = newList.map(item => ({
                 nama: String(item.nama || 'Tanpa Nama').trim(),
                 nis: normalizeNis(item.nis),
                 kelas: String(item.kelas || '-').trim().toUpperCase(),
-                skor: Number.isFinite(Number(item.skor)) ? Number(Number(item.skor).toFixed(2)) : 0,
+                skor: Number.isFinite(Number(item.skor)) ? roundScore(item.skor) : 0,
                 updated_at: new Date().toISOString()
             }));
 
             if (!isSupabaseMode) {
-                students = sortStudents(students.concat(cleanRows.map(r => ({ id: createLocalId(), ...r }))));
+                for (const r of cleanRows) {
+                    const norm = normalizeStudentRow({ id: createLocalId(), ...r });
+                    const idKey = String(norm.id);
+                    studentsById.set(idKey, norm);
+                    operatorOrderIds.push(idKey);
+                    operatorRankById.set(idKey, operatorOrderIds.length);
+                }
                 saveLocalData();
+                recomputeLiveList();
+                refreshClassDropdown();
                 updateLastUpdated('Diperbarui');
-                renderAll();
+                renderViewer();
+                renderOperator();
+                updateCapacityUI();
                 return;
             }
 
-            const { error } = await supabaseClient
-                .from(SUPABASE_TABLE)
-                .insert(cleanRows);
-            if (error) throw error;
+            for (let i = 0; i < cleanRows.length; i += IMPORT_CHUNK_SIZE) {
+                const chunk = cleanRows.slice(i, i + IMPORT_CHUNK_SIZE);
+                if (onProgress) onProgress(`Menambahkan ${Math.min(i + chunk.length, cleanRows.length)} / ${cleanRows.length} siswa...`);
+                const { error } = await supabaseClient
+                    .from(SUPABASE_TABLE)
+                    .insert(chunk);
+                if (error) throw error;
+            }
 
-            await fetchSupabaseStudents();
+            if (onProgress) onProgress('Memuat ulang daftar siswa...');
+            await fetchSupabaseStudents(false);
         }
 
         // ============================================================
-        // 7. PARSER, EKSPOR & TEMPLATE CSV (UTF-8)
+        // 8. PARSER, EKSPOR & TEMPLATE CSV (UTF-8)
         // ============================================================
         function splitCsvLine(line, delimiter) {
             const result = [];
@@ -1036,22 +1742,30 @@
             return result;
         }
 
+        function normalizeHeaderToken(val) {
+            return String(val ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        }
+
         function parseCsvText(rawText) {
             const cleanText = String(rawText || '').replace(/^\uFEFF/, '').trim();
-            if (!cleanText) return [];
+            if (!cleanText) return { rows: [], duplicates: 0, delimiter: ',' };
 
             const lines = cleanText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-            if (lines.length === 0) return [];
+            if (lines.length === 0) return { rows: [], duplicates: 0, delimiter: ',' };
 
-            // Deteksi otomatis pemisah koma (,) atau titik koma (;) dari Excel Indonesia
+            // Deteksi otomatis pemisah titik koma (;), koma (,), atau tab
             const firstLine = lines[0];
             const semiCount = (firstLine.match(/;/g) || []).length;
             const commaCount = (firstLine.match(/,/g) || []).length;
-            const delimiter = semiCount > commaCount ? ';' : ',';
+            const tabCount = (firstLine.match(/\t/g) || []).length;
+            const delimiter = (tabCount > semiCount && tabCount > commaCount)
+                ? '\t'
+                : (semiCount >= commaCount && semiCount > 0 ? ';' : ',');
 
-            const firstCells = splitCsvLine(firstLine, delimiter).map(c => c.toLowerCase().trim());
-            const headerKeywords = ['nama', 'name', 'nis', 'kelas', 'class', 'skor', 'score', 'nilai', 'poin'];
-            const hasHeader = firstCells.some(cell => headerKeywords.some(kw => cell.includes(kw)));
+            const rawFirstCells = splitCsvLine(firstLine, delimiter);
+            const firstTokens = rawFirstCells.map(normalizeHeaderToken);
+            const knownExactHeaders = ['nama', 'namasiswa', 'name', 'nis', 'nisn', 'kelas', 'class', 'rombel', 'skor', 'score', 'nilai', 'poin', 'points'];
+            const hasHeader = firstTokens.some(tok => knownExactHeaders.includes(tok));
 
             let idxNama = 0;
             let idxNis = 1;
@@ -1061,11 +1775,16 @@
 
             if (hasHeader) {
                 startRow = 1;
-                const findIdx = (keys) => firstCells.findIndex(c => keys.some(k => c.includes(k)));
-                const fNama = findIdx(['nama', 'name', 'siswa']);
-                const fNis = findIdx(['nis', 'induk']);
-                const fKelas = findIdx(['kelas', 'class', 'rombel']);
-                const fSkor = findIdx(['skor', 'score', 'nilai', 'poin']);
+                const findIdx = (exactKeys, subKeys) => {
+                    const eIdx = firstTokens.findIndex(t => exactKeys.includes(t));
+                    if (eIdx !== -1) return eIdx;
+                    return firstTokens.findIndex(t => subKeys.some(k => t.includes(k)));
+                };
+
+                const fNama = findIdx(['nama', 'namasiswa', 'name', 'student'], ['nama', 'name']);
+                const fNis = findIdx(['nis', 'nisn', 'nomorinduk'], ['nis', 'induk']);
+                const fKelas = findIdx(['kelas', 'class', 'rombel'], ['kelas', 'class', 'rombel']);
+                const fSkor = findIdx(['skor', 'score', 'nilai', 'poin', 'points'], ['skor', 'score', 'nilai', 'poin']);
 
                 if (fNama !== -1) idxNama = fNama;
                 if (fNis !== -1) idxNis = fNis;
@@ -1074,6 +1793,9 @@
             }
 
             const parsedRows = [];
+            const seenNis = new Set();
+            let duplicates = 0;
+
             for (let i = startRow; i < lines.length; i++) {
                 const cols = splitCsvLine(lines[i], delimiter);
                 const nama = (cols[idxNama] ?? '').trim();
@@ -1082,18 +1804,20 @@
                 const nis = normalizeNis(cols[idxNis] ?? '');
                 const kelas = (cols[idxKelas] ?? '-').trim().toUpperCase();
                 let rawSkor = String(cols[idxSkor] ?? '0').trim();
-                // Ubah desimal koma (mis. 92,5) menjadi titik bila pemisah CSV adalah titik koma
                 if (delimiter === ';') rawSkor = rawSkor.replace(',', '.');
                 const skorNum = Number(rawSkor.replace(/[^\d.-]/g, ''));
+
+                if (seenNis.has(nis)) duplicates++;
+                seenNis.add(nis);
 
                 parsedRows.push({
                     nama,
                     nis,
                     kelas: kelas || '-',
-                    skor: Number.isFinite(skorNum) ? skorNum : 0
+                    skor: Number.isFinite(skorNum) ? roundScore(skorNum) : 0
                 });
             }
-            return parsedRows;
+            return { rows: parsedRows, duplicates, delimiter };
         }
 
         function downloadCsvFile(filename, rows) {
@@ -1110,7 +1834,6 @@
                 escapeCsv(r.skor)
             ].join(',')).join('\r\n');
 
-            // Sertakan BOM UTF-8 (\uFEFF) agar Excel membuka karakter dengan benar
             const blob = new Blob(['\uFEFF' + header + '\r\n' + body], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -1123,33 +1846,60 @@
         }
 
         // ============================================================
-        // 8. RENDERING UI (PODIUM, TOP 5, DAN PANEL OPERATOR)
+        // 9. RENDERING PENONTON (LIVE REAL-TIME, PODIUM + LIST)
         // ============================================================
+        function scheduleViewerRender() {
+            if (viewerRenderScheduled) return;
+            viewerRenderScheduled = true;
+            requestAnimationFrame(() => {
+                viewerRenderScheduled = false;
+                renderViewer();
+            });
+        }
+
         function renderViewer() {
-            const top5 = students.slice(0, 5);
             const emptyState = document.getElementById('emptyStateViewer');
             const podiumGrid = document.getElementById('podiumGrid');
-            const top5Card = document.getElementById('top5Card');
+            const topListCard = document.getElementById('topListCard');
             const top5List = document.getElementById('top5List');
+            const viewerSearchEmpty = document.getElementById('viewerSearchEmpty');
 
-            document.getElementById('totalStudentsBadge').textContent = `Total ${students.length} siswa terdaftar`;
+            document.getElementById('totalStudentsBadge').textContent = `(${liveStudents.length} / ${MAX_STUDENTS} siswa)`;
 
-            if (top5.length === 0) {
+            // Update status aktif tombol limit (Top 5 / Top 10 / Top 25 / Semua)
+            document.querySelectorAll('#viewerLimitGroup button[data-viewer-limit]').forEach(btn => {
+                const isAct = Number(btn.dataset.viewerLimit) === viewerLimit;
+                btn.className = isAct
+                    ? 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition bg-indigo-600 text-white'
+                    : 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition text-slate-400 hover:text-white';
+            });
+
+            const q = viewerSearchQuery.trim().toLowerCase();
+            const heroTitle = viewerLimit === 5
+                ? 'Top 5 Siswa Terbaik'
+                : (viewerLimit > 0 ? `Top ${viewerLimit} Siswa Terbaik` : 'Seluruh Peringkat Siswa');
+            document.getElementById('viewerHeroTitle').textContent = q ? 'Hasil Pencarian Peringkat' : heroTitle;
+            document.getElementById('viewerListTitle').textContent = q
+                ? 'Pencarian Peringkat Live'
+                : (viewerLimit > 0 ? `Daftar Peringkat 1 – ${Math.min(viewerLimit, liveStudents.length || viewerLimit)}` : 'Daftar Lengkap Peringkat');
+
+            if (liveStudents.length === 0) {
                 emptyState.classList.remove('hidden');
                 podiumGrid.classList.add('hidden');
-                top5Card.classList.add('hidden');
+                topListCard.classList.add('hidden');
                 return;
             }
 
             emptyState.classList.add('hidden');
             podiumGrid.classList.remove('hidden');
-            top5Card.classList.remove('hidden');
+            topListCard.classList.remove('hidden');
 
-            // Podium urutan visual: Juara 2 (kiri), Juara 1 (tengah tinggi), Juara 3 (kanan)
+            // Podium Top 3 selalu dari seluruh peserta live
+            const podiumTop = liveStudents.slice(0, 3);
             const podiumEntries = [
-                top5[1] ? { rank: 2, student: top5[1], orderClass: 'order-2 sm:order-1', heightClass: 'sm:pt-5' } : null,
-                top5[0] ? { rank: 1, student: top5[0], orderClass: 'order-1 sm:order-2', heightClass: 'sm:pb-3' } : null,
-                top5[2] ? { rank: 3, student: top5[2], orderClass: 'order-3 sm:order-3', heightClass: 'sm:pt-8' } : null
+                podiumTop[1] ? { rank: 2, student: podiumTop[1], orderClass: 'order-2 sm:order-1', heightClass: 'sm:pt-5' } : null,
+                podiumTop[0] ? { rank: 1, student: podiumTop[0], orderClass: 'order-1 sm:order-2', heightClass: 'sm:pb-3' } : null,
+                podiumTop[2] ? { rank: 3, student: podiumTop[2], orderClass: 'order-3 sm:order-3', heightClass: 'sm:pt-8' } : null
             ].filter(Boolean);
 
             const podiumStyles = {
@@ -1211,7 +1961,7 @@
                                 <div class="mt-4 pt-3 border-t border-slate-800/80 w-full">
                                     <p class="text-[10px] uppercase tracking-widest text-slate-400 font-semibold">Skor</p>
                                     <p class="text-3xl font-black tabular-nums ${st.score} mt-0.5">
-                                        ${escapeHtml(formatScore(student.skor))}
+                                        ${escapeHtml(formatScore(getEffectiveScore(student)))}
                                     </p>
                                 </div>
                             </div>
@@ -1220,9 +1970,33 @@
                 `;
             }).join('');
 
-            // Render Baris Daftar Peringkat 1 - 5
-            top5List.innerHTML = top5.map((student, idx) => {
-                const rank = idx + 1;
+            // Hitung peringkat global dengan penanganan seri
+            const withRank = [];
+            let r = 1;
+            liveStudents.forEach((s, idx) => {
+                if (idx > 0 && getEffectiveScore(s) < getEffectiveScore(liveStudents[idx - 1])) {
+                    r = idx + 1;
+                }
+                withRank.push({ ...s, globalRank: r, effectiveScore: getEffectiveScore(s) });
+            });
+
+            const shown = q
+                ? withRank.filter(s =>
+                    s.nama.toLowerCase().includes(q) ||
+                    s.nis.toLowerCase().includes(q) ||
+                    s.kelas.toLowerCase().includes(q)
+                )
+                : (viewerLimit > 0 ? withRank.slice(0, viewerLimit) : withRank);
+
+            if (shown.length === 0) {
+                top5List.innerHTML = '';
+                viewerSearchEmpty.classList.remove('hidden');
+                return;
+            }
+            viewerSearchEmpty.classList.add('hidden');
+
+            top5List.innerHTML = shown.map(student => {
+                const rank = student.globalRank;
                 const isFlashed = String(student.id) === highlightedStudentId;
                 const rankBadgeClass =
                     rank === 1 ? 'bg-amber-400 text-slate-950' :
@@ -1233,14 +2007,12 @@
                 return `
                     <div class="px-4 sm:px-6 py-4 transition-colors duration-300 ${isFlashed ? 'bg-emerald-500/15' : 'hover:bg-slate-800/40'}">
                         <div class="grid grid-cols-12 gap-3 sm:gap-4 items-center">
-                            <!-- Nomor Peringkat -->
                             <div class="col-span-2 sm:col-span-1 flex justify-center">
                                 <span class="w-9 h-9 rounded-xl font-black text-sm flex items-center justify-center ${rankBadgeClass}">
                                     ${rank}
                                 </span>
                             </div>
 
-                            <!-- Nama + Info Mobile -->
                             <div class="col-span-7 md:col-span-5 min-w-0">
                                 <div class="flex items-center gap-3">
                                     <div class="hidden sm:flex w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 text-indigo-300 font-bold text-xs items-center justify-center shrink-0">
@@ -1262,150 +2034,228 @@
                                 </div>
                             </div>
 
-                            <!-- NIS (Desktop) -->
                             <div class="hidden md:flex col-span-2 justify-center">
                                 <span class="px-3 py-1 rounded-xl bg-slate-950 border border-slate-800 font-mono text-sm text-slate-200">
                                     ${escapeHtml(student.nis)}
                                 </span>
                             </div>
 
-                            <!-- Kelas (Desktop) -->
                             <div class="hidden md:flex col-span-2 justify-center">
                                 <span class="px-3 py-1 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-200 font-semibold text-sm">
                                     ${escapeHtml(student.kelas)}
                                 </span>
                             </div>
 
-                            <!-- Skor -->
                             <div class="col-span-3 md:col-span-2 text-right">
                                 <span class="text-xl sm:text-2xl font-black tabular-nums ${rank === 1 ? 'text-amber-300' : 'text-white'}">
-                                    ${escapeHtml(formatScore(student.skor))}
+                                    ${escapeHtml(formatScore(student.effectiveScore))}
                                 </span>
                             </div>
                         </div>
                     </div>
                 `;
             }).join('');
+        }
+
+        // ============================================================
+        // 10. RENDERING OPERATOR (URUTAN TERKUNCI & PATCH PER BARIS)
+        // ============================================================
+        function getFilteredOperatorIds() {
+            syncMissingOperatorIds();
+            const q = searchQuery.trim().toLowerCase();
+            return operatorOrderIds.filter(idKey => {
+                const s = studentsById.get(idKey);
+                if (!s) return false;
+                if (operatorClassFilter && s.kelas !== operatorClassFilter) return false;
+                if (q) {
+                    return (
+                        s.nama.toLowerCase().includes(q) ||
+                        s.nis.toLowerCase().includes(q) ||
+                        s.kelas.toLowerCase().includes(q)
+                    );
+                }
+                return true;
+            });
+        }
+
+        function buildOperatorRowElement(student, frozenNum) {
+            const idKey = String(student.id);
+            const safeId = escapeHtml(idKey);
+            const effScore = getEffectiveScore(student);
+            const pendingDelta = getPendingTotalDelta(idKey);
+            const isExactSync = pendingExactById.has(idKey);
+
+            let badgeHtml = '';
+            if (isExactSync) {
+                badgeHtml = '<span data-role="pendingBadge" class="absolute -top-2.5 -right-2 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-slate-950 shadow">⋯</span>';
+            } else if (pendingDelta !== 0) {
+                const cls = pendingDelta > 0 ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white';
+                const lbl = pendingDelta > 0 ? `+${pendingDelta}` : `${pendingDelta}`;
+                badgeHtml = `<span data-role="pendingBadge" class="absolute -top-2.5 -right-2 px-1.5 py-0.5 rounded-full text-[10px] font-bold ${cls} shadow tabular-nums">${lbl}</span>`;
+            } else {
+                badgeHtml = '<span data-role="pendingBadge" class="hidden absolute -top-2.5 -right-2 px-1.5 py-0.5 rounded-full text-[10px] font-bold shadow tabular-nums"></span>';
+            }
+
+            const row = document.createElement('div');
+            row.dataset.rowId = idKey;
+            row.className = 'p-4 sm:p-5 flex flex-col xl:flex-row xl:items-center justify-between gap-4 hover:bg-slate-800/30 transition';
+
+            row.innerHTML = `
+                <div class="flex items-center gap-3.5 min-w-0">
+                    <span class="w-10 h-9 rounded-xl shrink-0 flex items-center justify-center text-xs sm:text-sm font-black bg-slate-800 text-slate-300 border border-slate-700 tabular-nums" title="Nomor tetap selama mengedit skor">
+                        #${frozenNum}
+                    </span>
+                    <div class="min-w-0">
+                        <p data-role="nama" class="font-bold text-sm sm:text-base text-white truncate">${escapeHtml(student.nama)}</p>
+                        <div class="flex items-center gap-2 mt-1 text-xs text-slate-400 flex-wrap">
+                            <span data-role="nis" class="font-mono">NIS: ${escapeHtml(student.nis)}</span>
+                            <span>&bull;</span>
+                            <span data-role="kelas" class="font-semibold text-indigo-300">${escapeHtml(student.kelas)}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <!-- Tombol Cepat Skor (Lebar angka dikunci agar tombol tidak bergeser) -->
+                    <div class="inline-flex items-center rounded-xl bg-slate-950 border border-slate-800 p-1 gap-1">
+                        <button type="button" data-action="delta" data-id="${safeId}" data-delta="-5"
+                            class="w-10 h-9 rounded-lg text-xs font-bold text-rose-300 hover:bg-rose-500/20 active:scale-95 transition select-none touch-manipulation">-5</button>
+                        <button type="button" data-action="delta" data-id="${safeId}" data-delta="-1"
+                            class="w-10 h-9 rounded-lg text-xs font-bold text-rose-300 hover:bg-rose-500/20 active:scale-95 transition select-none touch-manipulation">-1</button>
+                        <span class="relative inline-flex items-center justify-center w-[4.5rem] h-9 rounded-lg bg-slate-900 border border-slate-800/80 text-sm font-black tabular-nums text-white shrink-0">
+                            <span data-role="score">${escapeHtml(formatScore(effScore))}</span>
+                            ${badgeHtml}
+                        </span>
+                        <button type="button" data-action="delta" data-id="${safeId}" data-delta="1"
+                            class="w-10 h-9 rounded-lg text-xs font-bold text-emerald-300 hover:bg-emerald-500/20 active:scale-95 transition select-none touch-manipulation">+1</button>
+                        <button type="button" data-action="delta" data-id="${safeId}" data-delta="5"
+                            class="w-10 h-9 rounded-lg text-xs font-bold text-emerald-300 hover:bg-emerald-500/20 active:scale-95 transition select-none touch-manipulation">+5</button>
+                    </div>
+
+                    <!-- Input Skor Langsung -->
+                    <div class="inline-flex items-center gap-1.5">
+                        <input type="number" step="any" value="${escapeHtml(effScore)}" data-score-input-id="${safeId}" aria-label="Skor baru untuk ${escapeHtml(student.nama)}"
+                            class="w-20 h-10 px-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-indigo-500 outline-none text-xs sm:text-sm font-mono tabular-nums text-white text-center" />
+                        <button type="button" data-action="set" data-id="${safeId}"
+                            class="h-10 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold active:scale-95 transition">
+                            Set
+                        </button>
+                    </div>
+
+                    <!-- Edit Profil & Hapus -->
+                    <div class="inline-flex items-center gap-1.5">
+                        <button type="button" data-action="edit" data-id="${safeId}" title="Edit data siswa"
+                            class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition active:scale-95">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 112.828 2.828L11.828 15.828a2 2 0 01-1.414.586H7v-3.414a2 2 0 01.586-1.414z" />
+                            </svg>
+                        </button>
+                        <button type="button" data-action="delete" data-id="${safeId}" title="Hapus siswa"
+                            class="p-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/25 transition active:scale-95">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3m-7 0h8" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            `;
+            return row;
+        }
+
+        // Patch satu baris langsung di DOM — TIDAK mengubah posisi baris atau fokus ketikan!
+        function patchOperatorRow(idKey) {
+            const row = operatorRowEls.get(String(idKey));
+            const s = studentsById.get(String(idKey));
+            if (!row || !s) return;
+
+            const effScore = getEffectiveScore(s);
+            const pendingDelta = getPendingTotalDelta(String(idKey));
+            const isExactSync = pendingExactById.has(String(idKey));
+
+            const namaEl = row.querySelector('[data-role="nama"]');
+            const nisEl = row.querySelector('[data-role="nis"]');
+            const kelasEl = row.querySelector('[data-role="kelas"]');
+            const scoreEl = row.querySelector('[data-role="score"]');
+            const badgeEl = row.querySelector('[data-role="pendingBadge"]');
+            const inputEl = row.querySelector('input[data-score-input-id]');
+
+            if (namaEl) namaEl.textContent = s.nama;
+            if (nisEl) nisEl.textContent = `NIS: ${s.nis}`;
+            if (kelasEl) kelasEl.textContent = s.kelas;
+            if (scoreEl) scoreEl.textContent = formatScore(effScore);
+            if (inputEl && document.activeElement !== inputEl) {
+                inputEl.value = effScore;
+            }
+            if (badgeEl) {
+                if (isExactSync) {
+                    badgeEl.textContent = '⋯';
+                    badgeEl.className = 'absolute -top-2.5 -right-2 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-slate-950 shadow';
+                } else if (pendingDelta !== 0) {
+                    badgeEl.textContent = pendingDelta > 0 ? `+${pendingDelta}` : `${pendingDelta}`;
+                    const cls = pendingDelta > 0 ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white';
+                    badgeEl.className = `absolute -top-2.5 -right-2 px-1.5 py-0.5 rounded-full text-[10px] font-bold ${cls} shadow tabular-nums`;
+                } else {
+                    badgeEl.className = 'hidden';
+                }
+            }
         }
 
         function renderOperator() {
             const listEl = document.getElementById('operatorList');
             const emptyEl = document.getElementById('operatorEmpty');
             const countBadge = document.getElementById('operatorCountBadge');
+            const pageInfo = document.getElementById('operatorPageInfo');
+            const pageNum = document.getElementById('operatorPageNum');
+            const btnPrev = document.getElementById('btnOpPrev');
+            const btnNext = document.getElementById('btnOpNext');
+            const pagBar = document.getElementById('operatorPaginationBar');
 
-            // Simpan fokus input skor jika operator sedang mengetik saat update live masuk
-            const activeEl = document.activeElement;
-            const focusedId = activeEl && activeEl.dataset ? activeEl.dataset.scoreInputId : null;
-            const focusedVal = focusedId ? activeEl.value : null;
+            const filteredIds = getFilteredOperatorIds();
+            const totalFiltered = filteredIds.length;
+            const perPage = operatorPageSize > 0 ? operatorPageSize : Math.max(1, totalFiltered);
+            const totalPages = Math.max(1, Math.ceil(totalFiltered / perPage));
+            if (operatorPage > totalPages) operatorPage = totalPages;
+            if (operatorPage < 1) operatorPage = 1;
 
-            const q = searchQuery.trim().toLowerCase();
-            const filtered = students
-                .map((s, idx) => ({ ...s, globalRank: idx + 1 }))
-                .filter(s => {
-                    if (!q) return true;
-                    return (
-                        s.nama.toLowerCase().includes(q) ||
-                        s.nis.toLowerCase().includes(q) ||
-                        s.kelas.toLowerCase().includes(q)
-                    );
-                });
+            const startIdx = (operatorPage - 1) * perPage;
+            const pageIds = operatorPageSize > 0 ? filteredIds.slice(startIdx, startIdx + perPage) : filteredIds;
 
-            countBadge.textContent = `${filtered.length} dari ${students.length} siswa`;
+            countBadge.textContent = `${totalFiltered} dari ${studentsById.size} siswa`;
+            operatorRowEls.clear();
 
-            if (filtered.length === 0) {
+            if (pageIds.length === 0) {
                 listEl.innerHTML = '';
                 emptyEl.classList.remove('hidden');
+                pageInfo.textContent = 'Menampilkan 0 siswa';
+                pageNum.textContent = 'Hal 1 / 1';
+                btnPrev.disabled = true;
+                btnNext.disabled = true;
                 return;
             }
 
             emptyEl.classList.add('hidden');
-            listEl.innerHTML = filtered.map(student => {
-                const safeId = escapeHtml(student.id);
-                const isTop5 = student.globalRank <= 5;
-                return `
-                    <div class="p-4 sm:p-5 flex flex-col xl:flex-row xl:items-center justify-between gap-4 hover:bg-slate-800/30 transition">
-                        <!-- Identitas Siswa -->
-                        <div class="flex items-center gap-3.5 min-w-0">
-                            <span class="w-9 h-9 rounded-xl shrink-0 flex items-center justify-center text-sm font-black ${isTop5 ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30' : 'bg-slate-800 text-slate-400 border border-slate-700'}">
-                                #${student.globalRank}
-                            </span>
-                            <div class="min-w-0">
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <p class="font-bold text-sm sm:text-base text-white truncate">${escapeHtml(student.nama)}</p>
-                                    ${isTop5 ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">TOP 5</span>' : ''}
-                                </div>
-                                <div class="flex items-center gap-2 mt-1 text-xs text-slate-400">
-                                    <span class="font-mono">NIS: ${escapeHtml(student.nis)}</span>
-                                    <span>&bull;</span>
-                                    <span class="font-semibold text-indigo-300">${escapeHtml(student.kelas)}</span>
-                                </div>
-                            </div>
-                        </div>
+            const frag = document.createDocumentFragment();
+            pageIds.forEach((idKey, idx) => {
+                const s = studentsById.get(idKey);
+                if (!s) return;
+                const frozenNum = operatorRankById.get(idKey) ?? (startIdx + idx + 1);
+                const rowEl = buildOperatorRowElement(s, frozenNum);
+                operatorRowEls.set(idKey, rowEl);
+                frag.appendChild(rowEl);
+            });
+            listEl.innerHTML = '';
+            listEl.appendChild(frag);
 
-                        <!-- Kontrol Skor & Edit/Hapus -->
-                        <div class="flex flex-wrap items-center gap-2">
-                            <!-- Tombol Cepat Skor -->
-                            <div class="inline-flex items-center rounded-xl bg-slate-950 border border-slate-800 p-1 gap-1">
-                                <button type="button" data-action="delta" data-id="${safeId}" data-delta="-5"
-                                    class="px-2.5 py-2 rounded-lg text-xs font-bold text-rose-300 hover:bg-rose-500/20 active:scale-95 transition">-5</button>
-                                <button type="button" data-action="delta" data-id="${safeId}" data-delta="-1"
-                                    class="px-2.5 py-2 rounded-lg text-xs font-bold text-rose-300 hover:bg-rose-500/20 active:scale-95 transition">-1</button>
-                                <span class="px-2.5 text-sm font-black tabular-nums text-white min-w-[3.2rem] text-center">
-                                    ${escapeHtml(formatScore(student.skor))}
-                                </span>
-                                <button type="button" data-action="delta" data-id="${safeId}" data-delta="1"
-                                    class="px-2.5 py-2 rounded-lg text-xs font-bold text-emerald-300 hover:bg-emerald-500/20 active:scale-95 transition">+1</button>
-                                <button type="button" data-action="delta" data-id="${safeId}" data-delta="5"
-                                    class="px-2.5 py-2 rounded-lg text-xs font-bold text-emerald-300 hover:bg-emerald-500/20 active:scale-95 transition">+5</button>
-                            </div>
-
-                            <!-- Input Skor Langsung -->
-                            <div class="inline-flex items-center gap-1.5">
-                                <input type="number" step="any" value="${escapeHtml(student.skor)}" data-score-input-id="${safeId}" aria-label="Skor baru untuk ${escapeHtml(student.nama)}"
-                                    class="w-20 px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-800 focus:border-indigo-500 outline-none text-xs sm:text-sm font-mono text-white text-center" />
-                                <button type="button" data-action="set" data-id="${safeId}"
-                                    class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold active:scale-95 transition">
-                                    Set
-                                </button>
-                            </div>
-
-                            <!-- Edit Profil & Hapus -->
-                            <div class="inline-flex items-center gap-1.5">
-                                <button type="button" data-action="edit" data-id="${safeId}" title="Edit data siswa"
-                                    class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition active:scale-95">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 112.828 2.828L11.828 15.828a2 2 0 01-1.414.586H7v-3.414a2 2 0 01.586-1.414z" />
-                                    </svg>
-                                </button>
-                                <button type="button" data-action="delete" data-id="${safeId}" title="Hapus siswa"
-                                    class="p-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/25 transition active:scale-95">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3m-7 0h8" />
-                                    </svg>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            // Pulihkan fokus input yang sedang diketik
-            if (focusedId) {
-                const targetInput = listEl.querySelector(`input[data-score-input-id="${CSS.escape(focusedId)}"]`);
-                if (targetInput) {
-                    targetInput.value = focusedVal;
-                    targetInput.focus();
-                }
-            }
-        }
-
-        function renderAll() {
-            renderViewer();
-            renderOperator();
+            const endIdx = Math.min(startIdx + pageIds.length, totalFiltered);
+            pageInfo.textContent = `Menampilkan ${startIdx + 1}–${endIdx} dari ${totalFiltered} siswa`;
+            pageNum.textContent = `Hal ${operatorPage} / ${totalPages}`;
+            btnPrev.disabled = operatorPage <= 1;
+            btnNext.disabled = operatorPage >= totalPages;
+            pagBar.classList.toggle('hidden', operatorPageSize === 0 && totalFiltered <= 10);
         }
 
         // ============================================================
-        // 9. SWITCH MODE & MODAL HANDLERS
+        // 11. SWITCH MODE & MODAL HANDLERS
         // ============================================================
         function applyMode(mode) {
             currentMode = mode;
@@ -1413,6 +2263,7 @@
             const operatorSection = document.getElementById('operatorSection');
             const btnViewer = document.getElementById('btnModeViewer');
             const btnOperator = document.getElementById('btnModeOperator');
+            const btnLock = document.getElementById('btnLockOperator');
 
             const activeCls = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-indigo-600 text-white shadow-sm';
             const idleCls = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-white';
@@ -1422,11 +2273,16 @@
                 operatorSection.classList.remove('hidden');
                 btnViewer.className = idleCls;
                 btnOperator.className = activeCls;
+                btnLock.classList.toggle('hidden', !String(OPERATOR_PIN || '').trim());
+                renderOperator();
+                updateCapacityUI();
             } else {
                 viewerSection.classList.remove('hidden');
                 operatorSection.classList.add('hidden');
                 btnViewer.className = activeCls;
                 btnOperator.className = idleCls;
+                btnLock.classList.add('hidden');
+                renderViewer();
             }
         }
 
@@ -1443,6 +2299,11 @@
         }
 
         function openStudentModal(student = null) {
+            if (!student && studentsById.size >= MAX_STUDENTS) {
+                showToast(`Kapasitas maksimal ${MAX_STUDENTS} siswa sudah tercapai. Hapus siswa terlebih dahulu untuk menambah baru.`, 'warn');
+                return;
+            }
+
             const title = document.getElementById('studentModalTitle');
             const errBox = document.getElementById('formErrorText');
             errBox.classList.add('hidden');
@@ -1453,7 +2314,7 @@
                 document.getElementById('formNama').value = student.nama;
                 document.getElementById('formNis').value = student.nis;
                 document.getElementById('formKelas').value = student.kelas;
-                document.getElementById('formSkor').value = student.skor;
+                document.getElementById('formSkor').value = getEffectiveScore(student);
             } else {
                 title.textContent = 'Tambah Siswa Baru';
                 document.getElementById('formStudentId').value = '';
@@ -1467,32 +2328,57 @@
         }
 
         // ============================================================
-        // 10. EVENT LISTENERS
+        // 12. EVENT LISTENERS
         // ============================================================
         document.getElementById('btnModeViewer').addEventListener('click', () => applyMode('viewer'));
         document.getElementById('btnModeOperator').addEventListener('click', requestOperatorMode);
         document.getElementById('btnGoOperatorFromEmpty').addEventListener('click', requestOperatorMode);
 
+        document.getElementById('btnLockOperator').addEventListener('click', () => {
+            sessionStorage.removeItem(PIN_SESSION_KEY);
+            applyMode('viewer');
+            showToast('Panel Operator dikunci kembali.', 'info');
+        });
+
         // Tombol refresh manual
         const handleRefresh = async () => {
+            if (totalPendingSaves() > 0) {
+                showToast('Tunggu sebentar hingga penyimpanan skor selesai sebelum memuat ulang.', 'warn');
+                return;
+            }
             if (isSupabaseMode) {
                 try {
-                    await fetchSupabaseStudents();
+                    await fetchSupabaseStudents(false);
                     showToast('Data berhasil dimuat ulang dari Supabase.', 'success');
                 } catch (err) {
                     showToast('Gagal memuat ulang: ' + (err.message || err), 'error');
                 }
             } else {
                 loadLocalData();
+                refreshClassDropdown();
                 updateLastUpdated('Dimuat ulang');
-                renderAll();
+                renderViewer();
+                renderOperator();
+                updateCapacityUI();
                 showToast('Data lokal dimuat ulang.', 'info');
             }
         };
         document.getElementById('btnRefreshMobile').addEventListener('click', handleRefresh);
         document.getElementById('btnRefreshDesktop').addEventListener('click', handleRefresh);
 
-        // Tutup modal via atribut data-close-modal atau klik area gelap di luar kotak modal
+        // Viewer controls (Top 5 / Top 10 / Top 25 / Semua + search)
+        document.querySelectorAll('#viewerLimitGroup button[data-viewer-limit]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                viewerLimit = Number(btn.dataset.viewerLimit);
+                renderViewer();
+            });
+        });
+        document.getElementById('viewerSearchInput').addEventListener('input', debounce((e) => {
+            viewerSearchQuery = e.target.value;
+            renderViewer();
+        }, 120));
+
+        // Tutup modal
         document.querySelectorAll('[data-close-modal]').forEach(btn => {
             btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
         });
@@ -1501,6 +2387,11 @@
             modalEl.addEventListener('click', (e) => {
                 if (e.target === modalEl) closeModal(modalId);
             });
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                ['studentModal', 'csvModal', 'confirmModal', 'pinModal'].forEach(closeModal);
+            }
         });
 
         // Form PIN Operator
@@ -1529,36 +2420,74 @@
             if (typeof cb === 'function') await cb();
         });
 
-        // Toolbar Operator
-        document.getElementById('btnAddStudent').addEventListener('click', () => openStudentModal(null));
+        // Kontrol Urutan Tetap, Filter Kelas, Paginasi Operator
+        document.getElementById('btnRefreshOperatorOrder').addEventListener('click', () => {
+            rebuildOperatorOrder();
+            operatorPage = 1;
+            renderOperator();
+            showToast('Urutan operator diperbarui lalu dikunci kembali.', 'info');
+        });
 
-        document.getElementById('searchInput').addEventListener('input', (e) => {
-            searchQuery = e.target.value;
+        document.getElementById('operatorSortSelect').addEventListener('change', (e) => {
+            operatorSortMode = e.target.value;
+            rebuildOperatorOrder();
+            operatorPage = 1;
             renderOperator();
         });
 
+        document.getElementById('operatorClassFilter').addEventListener('change', (e) => {
+            operatorClassFilter = e.target.value;
+            operatorPage = 1;
+            renderOperator();
+        });
+
+        document.getElementById('operatorPageSize').addEventListener('change', (e) => {
+            operatorPageSize = Number(e.target.value);
+            operatorPage = 1;
+            renderOperator();
+        });
+
+        document.getElementById('btnOpPrev').addEventListener('click', () => {
+            operatorPage--;
+            renderOperator();
+        });
+
+        document.getElementById('btnOpNext').addEventListener('click', () => {
+            operatorPage++;
+            renderOperator();
+        });
+
+        // Toolbar Operator
+        document.getElementById('btnAddStudent').addEventListener('click', () => openStudentModal(null));
+
+        document.getElementById('searchInput').addEventListener('input', debounce((e) => {
+            searchQuery = e.target.value;
+            operatorPage = 1;
+            renderOperator();
+        }, 120));
+
         document.getElementById('btnExportCsv').addEventListener('click', () => {
-            if (students.length === 0) {
+            if (liveStudents.length === 0) {
                 showToast('Belum ada data untuk diekspor.', 'error');
                 return;
             }
-            downloadCsvFile('data-papan-peringkat.csv', students);
+            downloadCsvFile('genius-2027-top-ranks.csv', liveStudents.map(s => ({ ...s, skor: getEffectiveScore(s) })));
             showToast('File CSV UTF-8 berhasil diunduh.', 'success');
         });
 
         document.getElementById('btnDownloadTemplate').addEventListener('click', () => {
-            downloadCsvFile('template-data-siswa.csv', SAMPLE_STUDENTS);
-            showToast('Template CSV UTF-8 berhasil diunduh.', 'info');
+            downloadCsvFile('template-genius-2027.csv', SAMPLE_STUDENTS);
+            showToast('Template CSV UTF-8 (10 siswa) berhasil diunduh.', 'info');
         });
 
         document.getElementById('btnSeedSample').addEventListener('click', () => {
             openConfirmModal(
-                'Muat 5 Data Contoh?',
-                'Tindakan ini akan mengganti seluruh daftar siswa saat ini dengan 5 data siswa contoh.',
+                'Muat 10 Data Contoh?',
+                'Tindakan ini akan mengganti seluruh daftar siswa saat ini dengan 10 data siswa contoh (sesuai batas minimal 10).',
                 async () => {
                     try {
                         await replaceAllStudents(SAMPLE_STUDENTS);
-                        showToast('5 data contoh berhasil dimuat!', 'success');
+                        showToast('10 data contoh berhasil dimuat!', 'success');
                     } catch (err) {
                         showToast('Gagal memuat data contoh: ' + (err.message || err), 'error');
                     }
@@ -1566,7 +2495,7 @@
             );
         });
 
-        // Impor CSV UTF-8
+        // Impor CSV UTF-8 (dengan validasi Min 10 / Maks 360)
         document.getElementById('btnTriggerCsv').addEventListener('click', () => {
             document.getElementById('csvFileInput').click();
         });
@@ -1579,17 +2508,52 @@
             const reader = new FileReader();
             reader.onload = (ev) => {
                 try {
-                    const parsed = parseCsvText(ev.target.result);
-                    if (parsed.length === 0) {
+                    const { rows, duplicates, delimiter } = parseCsvText(ev.target.result);
+                    if (rows.length === 0) {
                         showToast('File CSV kosong atau format kolom tidak terbaca.', 'error');
                         return;
                     }
-                    pendingCsvRows = parsed;
+
+                    pendingCsvRows = rows;
+                    const delimLabel = delimiter === ';' ? 'titik koma (;)' : (delimiter === '\t' ? 'tab' : 'koma (,)');
+                    const remaining = Math.max(0, MAX_STUDENTS - studentsById.size);
+                    const totalIfAppend = studentsById.size + rows.length;
+
+                    const canReplace = rows.length >= MIN_STUDENTS && rows.length <= MAX_STUDENTS;
+                    const canAppend = totalIfAppend <= MAX_STUDENTS;
+
                     document.getElementById('csvModalSummary').textContent =
-                        `Berhasil membaca ${parsed.length} data siswa dari "${file.name}". Pilih apakah Anda ingin mengganti semua data yang ada atau menambahkannya.`;
-                    document.getElementById('csvPreviewBox').innerHTML = parsed.slice(0, 8).map((r, i) =>
+                        `Berhasil membaca ${rows.length} siswa dari "${file.name}" (pemisah ${delimLabel}). Sisa slot jika ditambahkan: ${remaining} siswa (maks. ${MAX_STUDENTS}).`;
+
+                    const warnings = [];
+                    if (rows.length < MIN_STUDENTS) {
+                        warnings.push(`Mode <strong>Ganti Semua Data</strong> dinonaktifkan karena jumlah siswa hanya ${rows.length} (minimal ${MIN_STUDENTS}).`);
+                    }
+                    if (rows.length > MAX_STUDENTS) {
+                        warnings.push(`File berisi <strong>${rows.length} siswa</strong>, melebihi batas maksimal <strong>${MAX_STUDENTS} siswa</strong>. Kurangi baris CSV terlebih dahulu.`);
+                    } else if (!canAppend) {
+                        warnings.push(`Mode <strong>Tambahkan ke Daftar</strong> dinonaktifkan karena total akan menjadi ${totalIfAppend} siswa (maks. ${MAX_STUDENTS}).`);
+                    }
+                    if (duplicates > 0) {
+                        warnings.push(`Terdeteksi <strong>${duplicates} NIS duplikat</strong> di dalam file CSV. Pastikan tidak ada data ganda atau salah ketik.`);
+                    }
+
+                    const warnEl = document.getElementById('csvModalWarning');
+                    if (warnings.length > 0) {
+                        warnEl.innerHTML = warnings.join('<br />');
+                        warnEl.classList.remove('hidden');
+                    } else {
+                        warnEl.classList.add('hidden');
+                    }
+
+                    document.getElementById('btnCsvReplace').disabled = !canReplace;
+                    document.getElementById('btnCsvAppend').disabled = !canAppend;
+                    document.getElementById('csvProgressText').classList.add('hidden');
+
+                    document.getElementById('csvPreviewBox').innerHTML = rows.slice(0, 10).map((r, i) =>
                         `<div>${i + 1}. ${escapeHtml(r.nama)} | NIS ${escapeHtml(r.nis)} | ${escapeHtml(r.kelas)} | Skor: ${escapeHtml(formatScore(r.skor))}</div>`
-                    ).join('') + (parsed.length > 8 ? `<div class="text-slate-500">... dan ${parsed.length - 8} siswa lainnya</div>` : '');
+                    ).join('') + (rows.length > 10 ? `<div class="text-slate-500">... dan ${rows.length - 10} siswa lainnya</div>` : '');
+
                     openModal('csvModal');
                 } catch (err) {
                     console.error('CSV read error:', err);
@@ -1599,29 +2563,36 @@
             reader.readAsText(file, 'UTF-8');
         });
 
-        document.getElementById('btnCsvReplace').addEventListener('click', async () => {
+        async function runCsvAction(actionType) {
             const rows = pendingCsvRows;
-            closeModal('csvModal');
             if (!rows.length) return;
+            const btnR = document.getElementById('btnCsvReplace');
+            const btnA = document.getElementById('btnCsvAppend');
+            const prog = document.getElementById('csvProgressText');
+            btnR.disabled = true;
+            btnA.disabled = true;
+            prog.classList.remove('hidden');
+
             try {
-                await replaceAllStudents(rows);
-                showToast(`${rows.length} siswa dari CSV berhasil menggantikan data lama!`, 'success');
+                if (actionType === 'replace') {
+                    await replaceAllStudents(rows, (msg) => { prog.textContent = msg; });
+                    showToast(`${rows.length} siswa dari CSV berhasil menggantikan data lama!`, 'success');
+                } else {
+                    await appendStudents(rows, (msg) => { prog.textContent = msg; });
+                    showToast(`${rows.length} siswa dari CSV berhasil ditambahkan!`, 'success');
+                }
+                closeModal('csvModal');
             } catch (err) {
                 showToast('Gagal mengimpor CSV: ' + (err.message || err), 'error');
+                btnR.disabled = !(rows.length >= MIN_STUDENTS && rows.length <= MAX_STUDENTS);
+                btnA.disabled = !(studentsById.size + rows.length <= MAX_STUDENTS);
+            } finally {
+                prog.classList.add('hidden');
             }
-        });
+        }
 
-        document.getElementById('btnCsvAppend').addEventListener('click', async () => {
-            const rows = pendingCsvRows;
-            closeModal('csvModal');
-            if (!rows.length) return;
-            try {
-                await appendStudents(rows);
-                showToast(`${rows.length} siswa dari CSV berhasil ditambahkan!`, 'success');
-            } catch (err) {
-                showToast('Gagal menambahkan CSV: ' + (err.message || err), 'error');
-            }
-        });
+        document.getElementById('btnCsvReplace').addEventListener('click', () => runCsvAction('replace'));
+        document.getElementById('btnCsvAppend').addEventListener('click', () => runCsvAction('append'));
 
         // Form Tambah/Edit Siswa
         document.getElementById('formNis').addEventListener('input', (e) => {
@@ -1672,34 +2643,50 @@
             if (action === 'delta') {
                 adjustScore(id, Number(btn.dataset.delta));
             } else if (action === 'set') {
-                const input = document.getElementById('operatorList').querySelector(`input[data-score-input-id="${CSS.escape(id)}"]`);
-                if (input) setExactScore(id, input.value);
+                const input = document.getElementById('operatorList').querySelector(`input[data-score-input-id="${cssEscape(id)}"]`);
+                if (input) {
+                    setExactScore(id, input.value);
+                    input.blur();
+                }
             } else if (action === 'edit') {
-                const found = students.find(s => String(s.id) === String(id));
+                const found = studentsById.get(String(id));
                 if (found) openStudentModal(found);
             } else if (action === 'delete') {
                 requestDeleteStudent(id);
             }
         });
 
-        // Tekan Enter pada input skor untuk langsung menyimpan
         document.getElementById('operatorList').addEventListener('keydown', (e) => {
             if (e.key === 'Enter' && e.target.matches('input[data-score-input-id]')) {
                 e.preventDefault();
                 setExactScore(e.target.dataset.scoreInputId, e.target.value);
+                e.target.blur();
             }
         });
 
-        // Sinkronisasi antar tab di perangkat yang sama saat dalam Mode Lokal
+        // Sinkronisasi antar tab di perangkat yang sama saat Mode Lokal
         window.addEventListener('storage', (e) => {
             if (!isSupabaseMode && e.key === LOCAL_STORAGE_KEY) {
                 loadLocalData();
+                refreshClassDropdown();
+                syncMissingOperatorIds();
                 updateLastUpdated('Sinkron antar tab');
-                renderAll();
+                renderViewer();
+                if (currentMode === 'operator') {
+                    for (const idKey of operatorRowEls.keys()) patchOperatorRow(idKey);
+                }
+                updateCapacityUI();
             }
         });
 
-        // Mulai aplikasi
+        // Segarkan otomatis jika koneksi internet kembali atau tab kembali aktif
+        window.addEventListener('online', () => {
+            if (isSupabaseMode && supabaseClient && totalPendingSaves() === 0) {
+                fetchSupabaseStudents(false).catch(() => {});
+                subscribeSupabaseRealtime();
+            }
+        });
+
         window.addEventListener('DOMContentLoaded', initApp);
     </script>
 </body>
