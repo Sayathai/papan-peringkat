@@ -69,9 +69,269 @@
             opacity: 1;
             transform: translateY(0);
         }
+
+        /* ===================================================== */
+        /* INTRO ANIMASI BERURUTAN GENIUS 2027                   */
+        /* ===================================================== */
+        @keyframes introOrbPulse {
+            0%, 100% { transform: scale(1) translate3d(0, 0, 0); opacity: 0.45; }
+            50% { transform: scale(1.16) translate3d(0, -14px, 0); opacity: 0.72; }
+        }
+        @keyframes introLetterAssemble {
+            0% {
+                opacity: 0;
+                transform: translate3d(0, 44px, 0) scale(0.55) rotateX(65deg);
+                filter: blur(10px);
+            }
+            65% {
+                opacity: 1;
+                transform: translate3d(0, -6px, 0) scale(1.06) rotateX(0deg);
+                filter: blur(0);
+            }
+            100% {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) scale(1) rotateX(0deg);
+                filter: blur(0);
+            }
+        }
+        @keyframes introLineGrow {
+            0% { transform: scaleX(0); opacity: 0; }
+            100% { transform: scaleX(1); opacity: 1; }
+        }
+        @keyframes introFadeUp {
+            0% { opacity: 0; transform: translateY(16px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes introSheenSweep {
+            0% { background-position: -140% center; }
+            100% { background-position: 240% center; }
+        }
+        @keyframes introFloatDot {
+            0%, 100% { transform: translateY(0) scale(1); opacity: 0.25; }
+            50% { transform: translateY(-24px) scale(1.35); opacity: 0.85; }
+        }
+        @keyframes introProgressFill {
+            0% { transform: scaleX(0); }
+            100% { transform: scaleX(1); }
+        }
+        .intro-overlay {
+            transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1), filter 0.65s ease;
+        }
+        .intro-overlay-exit {
+            opacity: 0;
+            transform: scale(1.06);
+            filter: blur(8px);
+            pointer-events: none;
+        }
+        .intro-orb {
+            animation: introOrbPulse 4.2s ease-in-out infinite;
+        }
+        .intro-letter {
+            display: inline-block;
+            opacity: 0;
+            will-change: transform, opacity, filter;
+            animation: introLetterAssemble 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            text-shadow: 0 10px 30px rgba(99, 102, 241, 0.35);
+        }
+        .intro-letter-year {
+            background: linear-gradient(135deg, #fde68a 0%, #fbbf24 35%, #fb923c 70%, #fb7185 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            filter: drop-shadow(0 6px 24px rgba(251, 191, 36, 0.35));
+        }
+        .intro-title-sheen {
+            background-image: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.72) 50%, transparent 80%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            animation: introSheenSweep 1.1s ease-in-out 1.45s 1 forwards;
+        }
+        .intro-line-anim {
+            transform-origin: center;
+            opacity: 0;
+            animation: introLineGrow 0.75s cubic-bezier(0.16, 1, 0.3, 1) 1.05s forwards;
+        }
+        .intro-sub-anim {
+            opacity: 0;
+            animation: introFadeUp 0.6s ease-out 1.25s forwards;
+        }
+        .intro-badge-anim {
+            opacity: 0;
+            animation: introFadeUp 0.55s ease-out 0.1s forwards;
+        }
+        .intro-progress-anim {
+            transform-origin: left;
+            animation: introProgressFill 2.55s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+        }
+        .intro-particle {
+            position: absolute;
+            border-radius: 9999px;
+            pointer-events: none;
+            animation: introFloatDot linear infinite;
+        }
+
+        /* ===================================================== */
+        /* ANIMASI HEADER GENIUS 2027 INTERAKTIF                 */
+        /* ===================================================== */
+        @keyframes headerBorderSweep {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(300%); }
+        }
+        @keyframes trophyFloatIdle {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-2.5px) rotate(-3deg); }
+        }
+        @keyframes trophyHaloPulse {
+            0%, 100% { transform: scale(1); opacity: 0.45; }
+            50% { transform: scale(1.22); opacity: 0.85; }
+        }
+        @keyframes brandShimmerText {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        @keyframes brandCharWave {
+            0% { transform: translateY(0) scale(1); }
+            45% { transform: translateY(-6px) scale(1.16) rotate(-4deg); }
+            100% { transform: translateY(0) scale(1); }
+        }
+        @keyframes headerSparkBurst {
+            0% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+            100% { transform: translate3d(var(--tx), var(--ty), 0) scale(0); opacity: 0; }
+        }
+        @keyframes modalShake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: modalShake 0.36s ease-in-out;
+        }
+        .header-cursor-glow {
+            position: absolute;
+            width: 280px;
+            height: 280px;
+            border-radius: 9999px;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.24) 0%, rgba(251, 191, 36, 0.14) 38%, transparent 72%);
+            transform: translate(-50%, -50%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+            will-change: left, top, opacity;
+        }
+        .header-sweep-line {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 35%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(129, 140, 248, 0.9), rgba(251, 191, 36, 0.95), rgba(52, 211, 153, 0.85), transparent);
+            animation: headerBorderSweep 4.8s ease-in-out infinite;
+            pointer-events: none;
+        }
+        .brand-trophy-btn {
+            animation: trophyFloatIdle 3.2s ease-in-out infinite;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+        }
+        .brand-trophy-btn:hover {
+            animation-play-state: paused;
+            transform: scale(1.1) rotate(-7deg);
+            box-shadow: 0 0 24px rgba(251, 191, 36, 0.55);
+        }
+        .brand-trophy-btn:active {
+            transform: scale(0.95) rotate(6deg);
+        }
+        .brand-trophy-halo {
+            position: absolute;
+            inset: -4px;
+            border-radius: 1.1rem;
+            background: radial-gradient(circle, rgba(251, 191, 36, 0.5), rgba(244, 63, 94, 0.15), transparent 72%);
+            animation: trophyHaloPulse 2.8s ease-in-out infinite;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .brand-char {
+            display: inline-block;
+            background: linear-gradient(110deg, #ffffff 0%, #c7d2fe 35%, #ffffff 65%, #a5b4fc 100%);
+            background-size: 240% 240%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: brandShimmerText 4.5s ease-in-out infinite;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease;
+            will-change: transform;
+        }
+        .brand-char-accent {
+            background: linear-gradient(110deg, #fde68a 0%, #fbbf24 35%, #fb923c 65%, #fb7185 100%);
+            background-size: 240% 240%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: brandShimmerText 3.4s ease-in-out infinite;
+        }
+        .brand-char:hover {
+            transform: translateY(-4px) scale(1.18) rotate(-3deg);
+            filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.65));
+        }
+        .brand-char-wave {
+            animation: brandCharWave 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards, brandShimmerText 3.6s ease-in-out infinite;
+        }
+        .spark-particle {
+            position: absolute;
+            border-radius: 9999px;
+            pointer-events: none;
+            animation: headerSparkBurst 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .intro-orb, .intro-particle, .header-sweep-line, .brand-trophy-btn, .brand-trophy-halo, .brand-char, .brand-char-accent {
+                animation: none !important;
+            }
+        }
     </style>
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen overflow-x-clip selection:bg-indigo-500/40 selection:text-white">
+
+    <!-- ========================================================= -->
+    <!-- OVERLAY INTRO: ANIMASI HURUF BERURUTAN GENIUS 2027        -->
+    <!-- ========================================================= -->
+    <div id="introOverlay" class="intro-overlay hidden fixed inset-0 z-[80] bg-slate-950 flex flex-col items-center justify-center px-6 overflow-hidden select-none" role="dialog" aria-label="Intro Genius 2027">
+        <!-- Cahaya ambient belakang intro -->
+        <div class="absolute inset-0 pointer-events-none overflow-hidden">
+            <div class="intro-orb absolute top-1/4 left-1/4 w-[48vw] h-[48vw] max-w-xl max-h-xl rounded-full bg-indigo-600/25 blur-[110px]"></div>
+            <div class="intro-orb absolute bottom-1/4 right-1/4 w-[44vw] h-[44vw] max-w-lg max-h-lg rounded-full bg-amber-500/20 blur-[110px]" style="animation-delay: -1.8s;"></div>
+            <div id="introParticles" class="absolute inset-0"></div>
+        </div>
+
+        <!-- Konten utama intro -->
+        <div class="relative z-10 flex flex-col items-center text-center max-w-4xl">
+            <div class="intro-badge-anim inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-indigo-200 text-[11px] sm:text-xs font-bold tracking-[0.2em] uppercase mb-5">
+                <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                <span id="introBadgeText">Expo Kampus • SMAN 1 Kedungwuni</span>
+            </div>
+
+            <div id="introTitleWrap" class="leading-none py-2">
+                <div id="introLettersContainer" class="text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-black tracking-tight flex flex-wrap items-center justify-center gap-x-[0.06em] gap-y-2" style="perspective: 600px;"></div>
+            </div>
+
+            <div class="intro-line-anim w-48 sm:w-72 h-1 rounded-full bg-gradient-to-r from-indigo-500 via-amber-400 to-rose-500 mt-5 mb-4 shadow-lg shadow-amber-500/25"></div>
+
+            <p id="introSubtitleText" class="intro-sub-anim text-xs sm:text-base font-medium text-slate-300 tracking-wide">
+                Live Leaderboard &amp; Sistem Poin Resmi
+            </p>
+
+            <!-- Bar progres intro tipis -->
+            <div class="w-40 sm:w-56 h-1 rounded-full bg-slate-800/90 mt-8 overflow-hidden">
+                <div id="introProgressFill" class="h-full bg-gradient-to-r from-indigo-400 via-amber-400 to-emerald-400 intro-progress-anim"></div>
+            </div>
+        </div>
+
+        <!-- Tombol lewati intro -->
+        <button id="btnSkipIntro" type="button"
+            class="absolute bottom-7 right-6 sm:right-8 z-20 px-4 py-2 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 text-slate-300 hover:text-white text-xs font-semibold backdrop-blur-md transition active:scale-95">
+            Lewati &rarr;
+        </button>
+    </div>
 
     <!-- Latar belakang gradien dekoratif -->
     <div class="fixed inset-0 -z-10 pointer-events-none overflow-hidden">
@@ -84,18 +344,28 @@
     <!-- HEADER UTAMA & NAVIGASI MODE                              -->
     <!-- ========================================================= -->
     <header id="mainHeader" class="sticky top-0 z-30 bg-slate-950/85 backdrop-blur-xl border-b border-slate-800/80">
-        <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <!-- Lapisan cahaya interaktif mengikuti kursor & garis sapuan bawah header -->
+        <div class="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+            <div id="headerCursorGlow" class="header-cursor-glow"></div>
+            <div id="headerSparkLayer" class="absolute inset-0 overflow-hidden pointer-events-none"></div>
+            <div class="header-sweep-line"></div>
+        </div>
+        <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
             <!-- Brand & Status Sinkronisasi -->
             <div class="flex items-center justify-between gap-3 min-w-0">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 flex items-center justify-center shadow-lg shadow-amber-500/20 shrink-0">
-                        <svg class="w-6 h-6 text-slate-950" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <button id="brandInteractiveLogo" type="button" title="Klik untuk efek kilau • Klik 2x untuk putar ulang intro"
+                        class="brand-trophy-btn relative w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 flex items-center justify-center shadow-lg shadow-amber-500/25 shrink-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400/60">
+                        <span class="brand-trophy-halo" aria-hidden="true"></span>
+                        <svg class="relative z-10 w-6 h-6 text-slate-950" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z" />
                         </svg>
-                    </div>
+                    </button>
                     <div class="min-w-0">
                         <div class="flex items-center gap-2 flex-wrap">
-                            <h1 id="headerBrandTitle" class="text-base sm:text-lg font-extrabold tracking-tight text-white truncate">
+                            <h1 id="headerBrandTitle" title="Arahkan kursor atau klik untuk animasi • Klik 2x untuk putar ulang intro"
+                                class="text-base sm:text-lg font-black tracking-tight cursor-pointer select-none whitespace-nowrap"
+                                aria-label="Genius 2027">
                                 Genius 2027
                             </h1>
                             <span id="statusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
@@ -271,7 +541,7 @@
                 <div class="space-y-1">
                     <h3 class="text-lg font-bold text-white">Belum ada data siswa</h3>
                     <p class="text-sm text-slate-400 max-w-md mx-auto">
-                        Buka tab <strong>Operator</strong> untuk menambahkan siswa, mengimpor file CSV (UTF-8), atau memuat data contoh Genius 2027.
+                        Buka tab <strong>Operator</strong> untuk menambahkan siswa atau mengimpor file CSV (UTF-8).
                     </p>
                 </div>
                 <button id="btnGoOperatorFromEmpty" type="button"
@@ -461,16 +731,6 @@
                             <span>CSV Kelas</span>
                         </button>
 
-                        <button id="btnDownloadTemplate" type="button"
-                            class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition active:scale-95">
-                            <span>Template CSV</span>
-                        </button>
-
-                        <button id="btnSeedSample" type="button"
-                            class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition active:scale-95">
-                            <span>Contoh (12)</span>
-                        </button>
-
                         <button id="btnLockOperator" type="button" title="Kunci kembali akses Operator dengan PIN"
                             class="hidden px-3.5 py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition active:scale-95">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -512,13 +772,13 @@
                         <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
                         </svg>
-                        <input id="searchInput" type="search" placeholder="Cari nama, NIS (4 digit), atau kelas..."
+                        <input id="searchInput" type="search" placeholder="Cari nama, NIS (5 digit), atau kelas..."
                             class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none text-xs sm:text-sm text-white placeholder:text-slate-500" />
                     </div>
 
                     <select id="operatorSortSelect" aria-label="Urutan tetap operator"
                         class="md:col-span-3 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-indigo-500 outline-none text-xs sm:text-sm text-slate-200">
-                        <option value="nis">Urut Tetap: NIS (0001–9999)</option>
+                        <option value="nis">Urut Tetap: NIS (00001–99999)</option>
                         <option value="nama">Urut Tetap: Nama (A–Z)</option>
                         <option value="kelas_nama">Urut Tetap: Kelas lalu Nama</option>
                         <option value="rank_snapshot">Urut Tetap: Snapshot Skor</option>
@@ -905,8 +1165,8 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div class="space-y-1.5">
-                        <label for="formNis" class="block text-xs font-semibold text-slate-300">NIS (4 Digit)</label>
-                        <input id="formNis" type="text" required inputmode="numeric" maxlength="4" pattern="\d{4}" placeholder="0123"
+                        <label for="formNis" class="block text-xs font-semibold text-slate-300">NIS (5 Digit)</label>
+                        <input id="formNis" type="text" required inputmode="numeric" maxlength="5" pattern="\d{5}" placeholder="01234"
                             class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none text-sm font-mono text-white placeholder:text-slate-500" />
                     </div>
                     <div class="space-y-1.5">
@@ -940,87 +1200,51 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- MODAL: PILIHAN IMPOR CSV                                  -->
+    <!-- MODAL: KONFIRMASI AKSI & PASSWORD HAPUS (ANTI HUMAN ERROR)-->
     <!-- ========================================================= -->
-    <div id="csvModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-lg p-6 space-y-4 shadow-2xl">
-            <div class="flex items-center justify-between">
-                <h3 class="text-lg font-bold text-white">Konfirmasi Impor CSV</h3>
-                <button type="button" data-close-modal="csvModal" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800">
+    <div id="confirmModal" class="hidden fixed inset-0 z-[65] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div id="confirmModalCard" class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-sm p-6 space-y-4 shadow-2xl">
+            <div class="flex items-start gap-3">
+                <div id="confirmIconWrap" class="hidden w-10 h-10 rounded-2xl bg-rose-500/15 border border-rose-500/35 text-rose-400 flex items-center justify-center shrink-0">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                     </svg>
-                </button>
+                </div>
+                <div class="min-w-0">
+                    <h3 id="confirmTitle" class="text-lg font-bold text-white leading-snug">Konfirmasi</h3>
+                    <p id="confirmMessage" class="text-xs sm:text-sm text-slate-300 leading-relaxed mt-1"></p>
+                </div>
             </div>
-            <p id="csvModalSummary" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
-            <div id="csvModalWarning" class="hidden rounded-xl border border-amber-500/35 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-200 leading-relaxed"></div>
-            <div id="csvPreviewBox" class="bg-slate-950 border border-slate-800 rounded-2xl p-3 text-[11px] font-mono text-slate-300 max-h-44 overflow-y-auto space-y-1"></div>
-            <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
-                <button id="btnCsvReplace" type="button"
-                    class="flex-1 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-semibold">
-                    Ganti Semua Data
-                </button>
-                <button id="btnCsvAppend" type="button"
-                    class="flex-1 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-semibold">
-                    Tambahkan ke Daftar
-                </button>
-            </div>
-            <p id="csvProgressText" class="hidden text-xs text-sky-300 text-center font-medium"></p>
-            <button type="button" data-close-modal="csvModal"
-                class="w-full px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold">
-                Batal
-            </button>
-        </div>
-    </div>
 
-    <!-- ========================================================= -->
-    <!-- MODAL: KONFIRMASI AKSI (PENGGANTI confirm())              -->
-    <!-- ========================================================= -->
-    <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-sm p-6 space-y-4 shadow-2xl">
-            <h3 id="confirmTitle" class="text-lg font-bold text-white">Konfirmasi</h3>
-            <p id="confirmMessage" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
-            <div class="flex items-center justify-end gap-2.5 pt-1">
-                <button id="btnConfirmCancel" type="button"
-                    class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-semibold">
-                    Batal
-                </button>
-                <button id="btnConfirmOk" type="button"
-                    class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-semibold">
-                    Ya, Lanjutkan
-                </button>
-            </div>
-        </div>
-    </div>
+            <form id="confirmForm" class="space-y-4">
+                <div id="confirmPasswordSection" class="hidden space-y-1.5 pt-2 border-t border-slate-800">
+                    <label for="confirmPasswordInput" class="block text-xs font-bold text-rose-300">
+                        Password Konfirmasi Hapus (Wajib)
+                    </label>
+                    <div class="relative">
+                        <input id="confirmPasswordInput" type="password" autocomplete="off" placeholder="Masukkan password panitia..."
+                            class="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-slate-950 border border-rose-500/40 focus:border-rose-400 focus:ring-2 focus:ring-rose-500/20 outline-none text-sm font-mono text-white placeholder:text-slate-500" />
+                        <button id="btnToggleConfirmPw" type="button" title="Tampilkan / sembunyikan password"
+                            class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-white transition">
+                            <svg id="confirmPwEyeIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                            </svg>
+                        </button>
+                    </div>
+                    <p id="confirmPasswordError" class="hidden text-xs text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-1.5">
+                        Password tidak sesuai! Tindakan dibatalkan demi keamanan data.
+                    </p>
+                </div>
 
-    <!-- ========================================================= -->
-    <!-- MODAL: PIN OPERATOR                                       -->
-    <!-- ========================================================= -->
-    <div id="pinModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-sm p-6 space-y-4 shadow-2xl">
-            <div class="flex items-center justify-between">
-                <h3 class="text-lg font-bold text-white">Masukkan PIN Operator</h3>
-                <button type="button" data-close-modal="pinModal" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
-            </div>
-            <p class="text-xs sm:text-sm text-slate-400">
-                Masukkan PIN panitia (<code class="text-indigo-300">OPERATOR_PIN</code> di file <code class="text-indigo-300">index.html</code>) untuk mengelola poin siswa.
-            </p>
-            <form id="pinForm" class="space-y-3">
-                <input id="pinInput" type="password" inputmode="numeric" placeholder="••••"
-                    class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none text-center text-lg font-mono tracking-widest text-white" />
-                <p id="pinError" class="hidden text-xs text-rose-300 text-center">PIN tidak sesuai. Silakan coba lagi.</p>
-                <div class="flex justify-end gap-2.5 pt-1">
-                    <button type="button" data-close-modal="pinModal"
+                <div class="flex items-center justify-end gap-2.5 pt-1">
+                    <button id="btnConfirmCancel" type="button"
                         class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-semibold">
                         Batal
                     </button>
-                    <button type="submit"
-                        class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold">
-                        Masuk
+                    <button id="btnConfirmOk" type="submit"
+                        class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-semibold">
+                        Ya, Lanjutkan
                     </button>
                 </div>
             </form>
@@ -1028,7 +1252,7 @@
     </div>
 
     <!-- Wadah Notifikasi Toast -->
-    <div id="toastContainer" class="fixed bottom-4 right-4 left-4 sm:left-auto z-[60] flex flex-col gap-2 sm:max-w-sm pointer-events-none"></div>
+    <div id="toastContainer" class="fixed bottom-4 right-4 left-4 sm:left-auto z-[70] flex flex-col gap-2 sm:max-w-sm pointer-events-none"></div>
 
     <!-- ========================================================= -->
     <!-- LOGIKA APLIKASI GENIUS 2027 (ZERO SQL CHANGE)             -->
@@ -1041,26 +1265,26 @@
         const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_4PrYXJvf6QOpiwSN6iCE1Q_t-2yFs1z';
         const SUPABASE_TABLE = 'leaderboard_students';
         const OPERATOR_PIN = '0809';
-
-        // Penanda baris sistem metadata tersembunyi di leaderboard_students
+        // Password wajib saat operator menghapus siswa, mereset seluruh poin, atau mengganti seluruh data via CSV
+        const DELETE_PASSWORD = '0809';
         // Agar seluruh detail quest/poin tersinkron tanpa perlu ubah skema SQL Supabase!
         const META_NIS = '__META_G27__';
         const META_CLASS = '__SYS_META__';
         const META_SCORE_SENTINEL = -999999;
-
-        // Batas jumlah siswa terdaftar (baris metadata tidak dihitung)
-        const MIN_STUDENTS = 10;
-        const MAX_STUDENTS = 360;
-
-        // ============================================================
-        // 2. DEFINISI MISI & KONFIGURASI POIN DEFAULT GENIUS 2027
-        // ============================================================
-        const MAIN_QUEST_ITEMS = [
-            { bit: 0, key: 'reg', label: 'Registrasi & Dream Board', short: 'Reg' },
-            { bit: 1, key: 'presPts', label: 'Presentasi PTS', short: 'PTS' },
-            { bit: 2, key: 'venueA', label: 'Stand Venue A', short: 'Ven A' },
-            { bit: 3, key: 'venueB', label: 'Stand Venue B', short: 'Ven B' },
-            { bit: 4, key: 'resume', label: 'Worksheet Resume', short: 'Resume' }
+        // 12 data contoh lintas 6 kelas (XII.F1 – XII.F6) untuk cadangan awal Mode Lokal
+        const SAMPLE_SEED = [
+            { nama: 'Nadia Putri Maharani', nis: '01042', kelas: 'XII.F3', p: { mq: 31, pts: 24, ptn: 20, g1: 2, g2: 1, g3: 1, ms: 15, af: 4, adj: 0 } },
+            { nama: 'Raka Pratama Wijaya', nis: '01018', kelas: 'XII.F1', p: { mq: 31, pts: 24, ptn: 20, g1: 1, g2: 1, g3: 1, ms: 15, af: 2, adj: 0 } },
+            { nama: 'Siti Aisyah Rahma', nis: '01075', kelas: 'XII.F3', p: { mq: 31, pts: 24, ptn: 14, g1: 1, g2: 2, g3: 0, ms: 15, af: 3, adj: 0 } },
+            { nama: 'Dimas Aditya Saputra', nis: '01029', kelas: 'XII.F2', p: { mq: 31, pts: 18, ptn: 20, g1: 1, g2: 1, g3: 1, ms: 15, af: 2, adj: 0 } },
+            { nama: 'Bima Mahendra Putra', nis: '01054', kelas: 'XII.F4', p: { mq: 31, pts: 24, ptn: 10, g1: 1, g2: 0, g3: 1, ms: 7, af: 1, adj: 0 } },
+            { nama: 'Aulia Kartika Dewi', nis: '01061', kelas: 'XII.F5', p: { mq: 23, pts: 16, ptn: 20, g1: 1, g2: 1, g3: 0, ms: 15, af: 3, adj: 0 } },
+            { nama: 'Fajar Nugroho', nis: '01088', kelas: 'XII.F1', p: { mq: 31, pts: 12, ptn: 11, g1: 2, g2: 1, g3: 1, ms: 15, af: 1, adj: 0 } },
+            { nama: 'Zahra Amelia Putri', nis: '01093', kelas: 'XII.F2', p: { mq: 15, pts: 24, ptn: 9, g1: 0, g2: 1, g3: 1, ms: 15, af: 2, adj: 0 } },
+            { nama: 'Rizky Hidayatullah', nis: '01104', kelas: 'XII.F4', p: { mq: 29, pts: 9, ptn: 20, g1: 1, g2: 0, g3: 0, ms: 3, af: 1, adj: 0 } },
+            { nama: 'Intan Permata Sari', nis: '01117', kelas: 'XII.F5', p: { mq: 15, pts: 15, ptn: 12, g1: 1, g2: 1, g3: 1, ms: 15, af: 0, adj: 0 } },
+            { nama: 'Bagas Kurniawan', nis: '01125', kelas: 'XII.F6', p: { mq: 31, pts: 24, ptn: 16, g1: 1, g2: 1, g3: 1, ms: 11, af: 2, adj: 0 } },
+            { nama: 'Salma Khoirunnisa', nis: '01131', kelas: 'XII.F6', p: { mq: 27, pts: 20, ptn: 20, g1: 0, g2: 2, g3: 1, ms: 15, af: 1, adj: 0 } }
         ];
 
         const EDU_GAME_ITEMS = [
@@ -1182,6 +1406,10 @@
         let activePointsStudentId = null;
         let pendingCsvRows = [];
         let confirmCallback = null;
+        let confirmRequiresPassword = false;
+        let introVisible = false;
+        let introDismissTimer = null;
+        let introHideTimer = null;
         let highlightedStudentId = null;
         let highlightTimer = null;
         let viewerRenderScheduled = false;
@@ -1234,9 +1462,9 @@
 
         function normalizeNis(raw) {
             const cleaned = String(raw ?? '').trim().replace(/\D/g, '');
-            if (!cleaned) return '0000';
-            if (cleaned.length <= 4) return cleaned.padStart(4, '0');
-            return cleaned.slice(0, 4);
+            if (!cleaned) return '00000';
+            if (cleaned.length <= 5) return cleaned.padStart(5, '0');
+            return cleaned.slice(0, 5);
         }
 
         function normalizeClass(raw) {
@@ -1447,31 +1675,31 @@
                 if (b.totalScore !== a.totalScore) return b.totalScore - a.totalScore;
                 if (b.mqPct !== a.mqPct) return b.mqPct - a.mqPct;
                 return naturalCompare(a.kelas, b.kelas);
-            });
+        function openConfirmModal(title, message, onConfirm, options = {}) {
+            const requirePassword = Boolean(options.requirePassword);
+            const okLabel = options.okLabel || (requirePassword ? 'Verifikasi & Hapus' : 'Ya, Lanjutkan');
 
-            let cRank = 1;
-            classes.forEach((c, idx) => {
-                const prev = classes[idx - 1];
-                const metric = classSortMode === 'avg' ? c.avgScore : (classSortMode === 'mq' ? c.mqPct : c.totalScore);
-                const prevMetric = prev ? (classSortMode === 'avg' ? prev.avgScore : (classSortMode === 'mq' ? prev.mqPct : prev.totalScore)) : null;
-                if (idx > 0 && metric < prevMetric) cRank = idx + 1;
-                c.rank = cRank;
-            });
-            liveClasses = classes;
-        }
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = message;
+            document.getElementById('btnConfirmOk').textContent = okLabel;
+            document.getElementById('confirmIconWrap').classList.toggle('hidden', !requirePassword);
 
-        function totalPendingSaves() {
-            return scoreInFlightById.size + scoreFlushTimerById.size + dirtyMetaFieldsById.size + deletedMetaIds.size + (dirtyConfigFlag ? 1 : 0) + (isMetaFlushing ? 1 : 0);
-        }
+            const pwSection = document.getElementById('confirmPasswordSection');
+            const pwInput = document.getElementById('confirmPasswordInput');
+            const pwErr = document.getElementById('confirmPasswordError');
+            const card = document.getElementById('confirmModalCard');
 
-        function updatePendingGlobalBadge() {
-            const badge = document.getElementById('pendingGlobalBadge');
-            const total = totalPendingSaves();
-            if (total > 0) {
-                badge.textContent = 'Menyimpan live...';
-                badge.classList.remove('hidden');
-            } else {
-                badge.classList.add('hidden');
+            confirmCallback = onConfirm;
+            confirmRequiresPassword = requirePassword;
+            pwErr.classList.add('hidden');
+            pwInput.value = '';
+            pwInput.type = 'password';
+            card.classList.remove('animate-shake');
+            pwSection.classList.toggle('hidden', !requirePassword);
+
+            openModal('confirmModal');
+            if (requirePassword) {
+                setTimeout(() => pwInput.focus(), 90);
             }
         }
 
@@ -1624,45 +1852,186 @@
         }
 
         // ============================================================
-        // 5. METADATA SERIALIZER (UNTUK ZERO-SQL-CHANGE DI SUPABASE)
+        // 5B. ANIMASI INTRO BERURUTAN & HEADER INTERAKTIF
         // ============================================================
-        function buildMetaJsonString(cfg, progMap, rev) {
-            const sObj = {};
-            for (const [idKey, p] of progMap.entries()) {
-                sObj[idKey] = encodeProgressArray(p);
-            }
-            return JSON.stringify({
-                v: 2,
-                rev: Number(rev) || 1,
-                cfg: cloneConfig(cfg),
-                s: sObj
+        function renderInteractiveBrandTitle(titleText) {
+            const titleEl = document.getElementById('headerBrandTitle');
+            if (!titleEl) return;
+            const text = String(titleText || 'Genius 2027').trim();
+            titleEl.setAttribute('aria-label', text);
+
+            // Pisahkan tiap karakter agar dapat diberi kilau & efek gelombang interaktif
+            const chars = Array.from(text);
+            titleEl.innerHTML = chars.map((ch, idx) => {
+                if (ch === ' ') return '<span class="inline-block w-[0.28em]" aria-hidden="true"></span>';
+                const isYear = /\d/.test(ch);
+                const delay = (idx * 0.08).toFixed(2);
+                return `<span class="brand-char ${isYear ? 'brand-char-accent' : ''}" data-char-idx="${idx}" style="animation-delay:${delay}s">${escapeHtml(ch)}</span>`;
+            }).join('');
+        }
+
+        function triggerHeaderWave() {
+            const chars = document.querySelectorAll('#headerBrandTitle .brand-char');
+            chars.forEach((el, idx) => {
+                el.classList.remove('brand-char-wave');
+                // Restart animasi gelombang berurutan
+                void el.offsetWidth;
+                el.style.animationDelay = `${(idx * 0.045).toFixed(3)}s`;
+                el.classList.add('brand-char-wave');
             });
         }
 
-        function parseMetaJsonString(rawText) {
-            try {
-                const parsed = JSON.parse(String(rawText || '{}'));
-                if (!parsed || typeof parsed !== 'object') return null;
-                const cfg = parsed.cfg ? cloneConfig(parsed.cfg) : cloneConfig(DEFAULT_CONFIG);
-                const progMap = new Map();
-                if (parsed.s && typeof parsed.s === 'object') {
-                    for (const [k, arr] of Object.entries(parsed.s)) {
-                        progMap.set(String(k), decodeProgressArray(arr));
-                    }
-                }
-                return {
-                    rev: Number(parsed.rev) || 0,
-                    cfg,
-                    progMap
-                };
-            } catch (err) {
-                console.warn('Metadata JSON tidak valid:', err);
-                return null;
+        function spawnHeaderSparks(originX, originY) {
+            const header = document.getElementById('mainHeader');
+            const layer = document.getElementById('headerSparkLayer');
+            if (!header || !layer) return;
+
+            const rect = header.getBoundingClientRect();
+            const relX = Math.max(0, Math.min(rect.width, originX - rect.left));
+            const relY = Math.max(0, Math.min(rect.height, originY - rect.top));
+            const colors = ['#fbbf24', '#fb923c', '#818cf8', '#34d399', '#f472b6', '#ffffff'];
+
+            for (let i = 0; i < 14; i++) {
+                const dot = document.createElement('span');
+                const size = 4 + Math.random() * 5;
+                const angle = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.4;
+                const dist = 28 + Math.random() * 44;
+                const tx = Math.cos(angle) * dist;
+                const ty = Math.sin(angle) * dist;
+
+                dot.className = 'spark-particle';
+                dot.style.width = `${size}px`;
+                dot.style.height = `${size}px`;
+                dot.style.left = `${relX}px`;
+                dot.style.top = `${relY}px`;
+                dot.style.backgroundColor = colors[i % colors.length];
+                dot.style.boxShadow = `0 0 8px ${colors[i % colors.length]}`;
+                dot.style.setProperty('--tx', `${tx.toFixed(1)}px`);
+                dot.style.setProperty('--ty', `${ty.toFixed(1)}px`);
+
+                layer.appendChild(dot);
+                setTimeout(() => dot.remove(), 750);
             }
         }
 
+        function initInteractiveHeader() {
+            const header = document.getElementById('mainHeader');
+            const glow = document.getElementById('headerCursorGlow');
+            const logoBtn = document.getElementById('brandInteractiveLogo');
+            const titleEl = document.getElementById('headerBrandTitle');
+            if (!header || !glow) return;
+
+            // Cahaya radial halus mengikuti posisi kursor / sentuhan di area header
+            const updateGlowPos = (clientX, clientY) => {
+                const rect = header.getBoundingClientRect();
+                glow.style.left = `${clientX - rect.left}px`;
+                glow.style.top = `${clientY - rect.top}px`;
+                glow.style.opacity = '1';
+            };
+            header.addEventListener('pointermove', (e) => updateGlowPos(e.clientX, e.clientY));
+            header.addEventListener('pointerleave', () => { glow.style.opacity = '0'; });
+
+            // Interaksi klik / tap: gelombang huruf + percikan kilau
+            const handleBrandBurst = (e) => {
+                const rect = e.currentTarget.getBoundingClientRect();
+                const cx = e.clientX || (rect.left + rect.width / 2);
+                const cy = e.clientY || (rect.top + rect.height / 2);
+                triggerHeaderWave();
+                spawnHeaderSparks(cx, cy);
+            };
+            logoBtn?.addEventListener('click', handleBrandBurst);
+            titleEl?.addEventListener('click', handleBrandBurst);
+
+            // Klik 2x pada logo atau judul untuk memutar ulang intro Genius 2027
+            logoBtn?.addEventListener('dblclick', () => playIntroAnimation());
+            titleEl?.addEventListener('dblclick', () => playIntroAnimation());
+        }
+
+        function buildIntroParticles() {
+            const container = document.getElementById('introParticles');
+            if (!container) return;
+            container.innerHTML = '';
+            const palette = ['#818cf8', '#fbbf24', '#34d399', '#fb7185', '#ffffff'];
+            for (let i = 0; i < 22; i++) {
+                const dot = document.createElement('span');
+                const size = 2 + Math.random() * 4;
+                dot.className = 'intro-particle';
+                dot.style.width = `${size}px`;
+                dot.style.height = `${size}px`;
+                dot.style.left = `${Math.random() * 100}%`;
+                dot.style.top = `${Math.random() * 100}%`;
+                dot.style.backgroundColor = palette[i % palette.length];
+                dot.style.animationDuration = `${3 + Math.random() * 4}s`;
+                dot.style.animationDelay = `${-Math.random() * 4}s`;
+                container.appendChild(dot);
+            }
+        }
+
+        function buildIntroLetters(titleText) {
+            const container = document.getElementById('introLettersContainer');
+            const badge = document.getElementById('introBadgeText');
+            if (!container) return;
+            if (badge) badge.textContent = appConfig.schoolName || 'Expo Kampus • SMAN 1 Kedungwuni';
+
+            const words = String(titleText || 'Genius 2027').trim().toUpperCase().split(/\s+/);
+            let charOrder = 0;
+
+            container.innerHTML = words.map((word) => {
+                const isNumericWord = /^\d+$/.test(word);
+                const lettersHtml = Array.from(word).map((ch) => {
+                    const delay = (0.16 + charOrder * 0.085).toFixed(3);
+                    charOrder++;
+                    return `<span class="intro-letter ${isNumericWord ? 'intro-letter-year' : 'text-white'}" style="animation-delay:${delay}s">${escapeHtml(ch)}</span>`;
+                }).join('');
+                return `<span class="inline-flex items-center mr-[0.22em] last:mr-0">${lettersHtml}</span>`;
+            }).join('');
+        }
+
+        function dismissIntroOverlay() {
+            if (!introVisible) return;
+            introVisible = false;
+            if (introDismissTimer) { clearTimeout(introDismissTimer); introDismissTimer = null; }
+            const overlay = document.getElementById('introOverlay');
+            if (!overlay) return;
+            overlay.classList.add('intro-overlay-exit');
+            if (introHideTimer) clearTimeout(introHideTimer);
+            introHideTimer = setTimeout(() => {
+                overlay.classList.add('hidden');
+                overlay.classList.remove('intro-overlay-exit');
+                if (!projectorOpen) document.body.classList.remove('overflow-hidden');
+            }, 660);
+        }
+
+        function playIntroAnimation() {
+            const overlay = document.getElementById('introOverlay');
+            const progBar = document.getElementById('introProgressFill');
+            if (!overlay) return;
+
+            if (introDismissTimer) clearTimeout(introDismissTimer);
+            if (introHideTimer) clearTimeout(introHideTimer);
+
+            introVisible = true;
+            overlay.classList.remove('hidden', 'intro-overlay-exit');
+            document.body.classList.add('overflow-hidden');
+
+            buildIntroParticles();
+            buildIntroLetters(appConfig.eventTitle || 'Genius 2027');
+
+            // Reset ulang bar progres intro saat diputar kembali
+            if (progBar) {
+                progBar.classList.remove('intro-progress-anim');
+                void progBar.offsetWidth;
+                progBar.classList.add('intro-progress-anim');
+            }
+
+            // Tutup intro otomatis setelah seluruh huruf selesai tersusun rapi
+            introDismissTimer = setTimeout(() => {
+                dismissIntroOverlay();
+            }, 2650);
+        }
+
         function updateBrandingAndGuide() {
-            document.getElementById('headerBrandTitle').textContent = appConfig.eventTitle;
+            renderInteractiveBrandTitle(appConfig.eventTitle);
             document.getElementById('projBrandTitle').textContent = appConfig.eventTitle.toUpperCase();
             document.getElementById('projSubtitle').textContent = `Live Leaderboard • ${appConfig.schoolName}`;
             document.getElementById('viewerEventSubtitle').textContent = `${appConfig.schoolName} • Klasemen Resmi Live`;
@@ -2618,7 +2987,8 @@
                     } catch (err) {
                         showToast('Gagal menghapus siswa: ' + (err.message || err), 'error');
                     }
-                }
+                },
+                { requirePassword: true, okLabel: 'Verifikasi & Hapus' }
             );
         }
 
@@ -2985,33 +3355,6 @@
             ].join(',')).join('\r\n');
             triggerDownload('genius-2027-klasemen-kelas.csv', header + '\r\n' + body);
             showToast('CSV klasemen kelas berhasil diunduh.', 'success');
-        }
-
-        function exportTemplateCsv() {
-            const header = [
-                'nama', 'nis', 'kelas', 'skor',
-                'mq_reg', 'mq_pres_pts', 'mq_venue_a', 'mq_venue_b', 'mq_resume',
-                'stand_pts_count', 'stand_ptn_count',
-                'ec_kaleng', 'ec_gelang', 'ec_cup',
-                'medsos_1', 'medsos_2', 'medsos_3', 'medsos_4',
-                'ajak_teman', 'penyesuaian_awal'
-            ].join(',');
-
-            const body = SAMPLE_SEED.map(item => {
-                const p = sanitizeProgress(item.p, 0);
-                const bd = computeBreakdown(p, appConfig);
-                return [
-                    csvCell(item.nama), csvCell(item.nis), csvCell(item.kelas), bd.total,
-                    (p.mq & 1) ? 1 : 0, (p.mq & 2) ? 1 : 0, (p.mq & 4) ? 1 : 0, (p.mq & 8) ? 1 : 0, (p.mq & 16) ? 1 : 0,
-                    p.pts, p.ptn,
-                    p.g1, p.g2, p.g3,
-                    (p.ms & 1) ? 1 : 0, (p.ms & 2) ? 1 : 0, (p.ms & 4) ? 1 : 0, (p.ms & 8) ? 1 : 0,
-                    p.af, roundScore(p.adj)
-                ].join(',');
-            }).join('\r\n');
-
-            triggerDownload('template-genius-2027.csv', header + '\r\n' + body);
-            showToast('Template CSV Genius 2027 (UTF-8) berhasil diunduh.', 'info');
         }
 
         // ============================================================
@@ -4476,10 +4819,19 @@
             el.addEventListener('click', (e) => { if (e.target === el) closeModal(id); });
         });
         document.addEventListener('keydown', (e) => {
+            if (introVisible && ['Escape', 'Enter', ' '].includes(e.key)) {
+                e.preventDefault();
+                dismissIntroOverlay();
+                return;
+            }
             if (e.key === 'Escape') {
-                const anyOpenModal = ['pointsModal', 'studentDetailModal', 'classDetailModal', 'settingsModal', 'studentModal', 'csvModal', 'confirmModal', 'pinModal']
+                const anyOpenModal = ['confirmModal', 'pointsModal', 'studentDetailModal', 'classDetailModal', 'settingsModal', 'studentModal', 'csvModal', 'pinModal']
                     .find(id => !document.getElementById(id).classList.contains('hidden'));
                 if (anyOpenModal) {
+                    if (anyOpenModal === 'confirmModal') {
+                        confirmCallback = null;
+                        confirmRequiresPassword = false;
+                    }
                     closeModal(anyOpenModal);
                 } else if (projectorOpen) {
                     closeProjectorMode();
@@ -4487,24 +4839,41 @@
             }
         });
 
-        // Form PIN Operator
-        document.getElementById('pinForm').addEventListener('submit', (e) => {
-            e.preventDefault();
-            if (document.getElementById('pinInput').value.trim() === String(OPERATOR_PIN).trim()) {
-                sessionStorage.setItem(PIN_SESSION_KEY, '1');
-                closeModal('pinModal');
-                applyMode('operator');
-                showToast('Akses Operator dibuka.', 'success');
-            } else {
-                document.getElementById('pinError').classList.remove('hidden');
-            }
+        // Tombol lewati intro
+        document.getElementById('btnSkipIntro').addEventListener('click', dismissIntroOverlay);
+        document.getElementById('introOverlay').addEventListener('click', (e) => {
+            if (e.target.id === 'introOverlay') dismissIntroOverlay();
         });
-
-        // Confirm modal
-        document.getElementById('btnConfirmCancel').addEventListener('click', () => { confirmCallback = null; closeModal('confirmModal'); });
-        document.getElementById('btnConfirmOk').addEventListener('click', async () => {
+        // Confirm modal & verifikasi password wajib untuk aksi hapus/reset
+        document.getElementById('btnToggleConfirmPw').addEventListener('click', () => {
+            const inp = document.getElementById('confirmPasswordInput');
+            inp.type = inp.type === 'password' ? 'text' : 'password';
+            inp.focus();
+        });
+        document.getElementById('btnConfirmCancel').addEventListener('click', () => {
+            confirmCallback = null;
+            confirmRequiresPassword = false;
+            closeModal('confirmModal');
+        });
+        document.getElementById('confirmForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (confirmRequiresPassword) {
+                const inp = document.getElementById('confirmPasswordInput');
+                const err = document.getElementById('confirmPasswordError');
+                const card = document.getElementById('confirmModalCard');
+                if (inp.value.trim() !== String(DELETE_PASSWORD).trim()) {
+                    err.classList.remove('hidden');
+                    card.classList.remove('animate-shake');
+                    void card.offsetWidth;
+                    card.classList.add('animate-shake');
+                    inp.focus();
+                    inp.select();
+                    return;
+                }
+            }
             const cb = confirmCallback;
             confirmCallback = null;
+            confirmRequiresPassword = false;
             closeModal('confirmModal');
             if (typeof cb === 'function') await cb();
         });
@@ -4550,23 +4919,6 @@
         document.getElementById('btnOpenSettings').addEventListener('click', openSettingsModal);
         document.getElementById('btnExportCsv').addEventListener('click', exportStudentsCsv);
         document.getElementById('btnExportClassCsv').addEventListener('click', exportClassesCsv);
-        document.getElementById('btnDownloadTemplate').addEventListener('click', exportTemplateCsv);
-        document.getElementById('btnSeedSample').addEventListener('click', () => {
-            openConfirmModal(
-                'Muat 12 Data Contoh Genius 2027?',
-                'Seluruh data siswa saat ini akan diganti dengan 12 siswa contoh (6 kelas: XII.F1–XII.F6) lengkap dengan contoh progres Main Quest, Stand Extra, Edu Carnaval, Medsos, dan Ajak Teman.',
-                async () => {
-                    try {
-                        await replaceAllStudents(SAMPLE_SEED.map(x => ({
-                            nama: x.nama, nis: x.nis, kelas: x.kelas, skor: 0, progress: x.p
-                        })));
-                        showToast('12 data contoh Genius 2027 berhasil dimuat!', 'success');
-                    } catch (err) {
-                        showToast('Gagal memuat contoh: ' + (err.message || err), 'error');
-                    }
-                }
-            );
-        });
 
         // Settings Form
         document.getElementById('settingsForm').addEventListener('submit', async (e) => {
@@ -4629,7 +4981,34 @@
                     }
                     closeModal('settingsModal');
                     showToast('Skor awal semua siswa telah dinolkan.', 'success');
-                }
+                },
+                { requirePassword: true, okLabel: 'Verifikasi & Nolkan' }
+            );
+        });
+
+        document.getElementById('btnResetAllProgress').addEventListener('click', () => {
+            openConfirmModal(
+                'Reset SEMUA Poin ke 0?',
+                'Tindakan ini mengosongkan seluruh centang Main Quest, Stand Extra, Edu Carnaval, Medsos, Ajak Teman, dan skor awal untuk SEMUA siswa. Daftar nama/NIS/kelas tetap aman.',
+                async () => {
+                    for (const idKey of studentsById.keys()) {
+                        const empty = createEmptyProgress(0);
+                        progressById.set(idKey, empty);
+                        dirtyMetaFieldsById.set(idKey, { ...empty });
+                    }
+                    recomputeLeaderboards();
+                    renderAll();
+                    if (isSupabaseMode) {
+                        await flushMetaToSupabase();
+                        await syncAllScoresToSupabase();
+                    } else {
+                        for (const s of studentsById.values()) s.skor = 0;
+                        saveLocalData();
+                    }
+                    closeModal('settingsModal');
+                    showToast('Semua poin siswa berhasil direset ke 0.', 'success');
+                },
+                { requirePassword: true, okLabel: 'Verifikasi & Reset 0' }
             );
         });
 
@@ -4688,7 +5067,7 @@
 
         // Form Tambah / Edit Siswa
         document.getElementById('formNis').addEventListener('input', (e) => {
-            e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4);
+            e.target.value = e.target.value.replace(/\D/g, '').slice(0, 5);
         });
         document.getElementById('studentForm').addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -4700,7 +5079,7 @@
             const adj = document.getElementById('formAdj').value.trim();
 
             if (!nama) { errBox.textContent = 'Nama wajib diisi.'; errBox.classList.remove('hidden'); return; }
-            if (!/^\d{4}$/.test(nis)) { errBox.textContent = 'NIS harus 4 digit angka (contoh: 0123).'; errBox.classList.remove('hidden'); return; }
+            if (!/^\d{5}$/.test(nis)) { errBox.textContent = 'NIS harus 5 digit angka (contoh: 01234).'; errBox.classList.remove('hidden'); return; }
             if (!kelas) { errBox.textContent = 'Kelas wajib diisi (contoh: XII.F3).'; errBox.classList.remove('hidden'); return; }
 
             errBox.classList.add('hidden');
@@ -4769,17 +5148,17 @@
                 } else {
                     await appendStudents(pendingCsvRows, msg => { pg.textContent = msg; });
                     showToast(`${pendingCsvRows.length} siswa berhasil ditambahkan!`, 'success');
-                }
-                closeModal('csvModal');
-            } catch (err) {
-                showToast('Gagal impor CSV: ' + (err.message || err), 'error');
-                br.disabled = !(pendingCsvRows.length >= MIN_STUDENTS && pendingCsvRows.length <= MAX_STUDENTS);
-                ba.disabled = !(studentsById.size + pendingCsvRows.length <= MAX_STUDENTS);
-            } finally {
-                pg.classList.add('hidden');
-            }
-        }
-        document.getElementById('btnCsvReplace').addEventListener('click', () => runCsvAction('replace'));
+        document.getElementById('btnCsvReplace').addEventListener('click', () => {
+            if (!pendingCsvRows.length) return;
+            openConfirmModal(
+                'Ganti Semua Data Siswa?',
+                `Tindakan ini akan MENGHAPUS seluruh data siswa saat ini (${studentsById.size} siswa) dan menggantinya dengan ${pendingCsvRows.length} siswa dari file CSV.`,
+                async () => {
+                    await runCsvAction('replace');
+                },
+                { requirePassword: true, okLabel: 'Verifikasi & Ganti Semua' }
+            );
+        });
         document.getElementById('btnCsvAppend').addEventListener('click', () => runCsvAction('append'));
 
         // Sinkronisasi antar tab Mode Lokal & rekoneksi otomatis
@@ -4810,6 +5189,8 @@
             }
 
             updateBrandingAndGuide();
+            initInteractiveHeader();
+            playIntroAnimation();
 
             if (hasSupabaseCredentials()) {
                 await startSupabaseMode();
